@@ -134,7 +134,10 @@ class PlansController extends ClientApiController
             ->firstOrFail();
 
         $gateway = $validated['gateway'];
-        $allowedGateways = $plan->allowed_gateways ?? [];
+        $enabledSystemGateways = collect($this->gateways->getEnabledCustomerGateways())
+            ->pluck('key')
+            ->all();
+        $allowedGateways = $plan->allowed_gateways ?? $enabledSystemGateways;
         if (!in_array($gateway, $allowedGateways, true)) {
             return response()->json([
                 'error' => "Payment gateway [{$gateway}] is not enabled for this plan.",
@@ -218,7 +221,7 @@ class PlansController extends ClientApiController
             ->pluck('key')
             ->all();
 
-        $planAllowed = $plan->allowed_gateways ?? [];
+        $planAllowed = $plan->allowed_gateways ?? $enabledSystemGateways;
         $availableGateways = array_values(array_filter($planAllowed, function ($gw) use ($enabledSystemGateways) {
             if ($gw === 'manual_test_activation') {
                 return true;
