@@ -170,30 +170,13 @@ class PlansAndWebsitesTest extends IntegrationTestCase
 
         $category = PlanCategory::query()->where('slug', 'game-hosting')->firstOrFail();
         $egg = Egg::query()->firstOrFail();
-        $location = Location::create(['short' => 'obs-1', 'long' => 'Obsidian Lab']);
-        $node = Node::create([
-            'public' => true,
-            'name' => 'Obsidian-Node-01',
-            'location_id' => $location->id,
-            'fqdn' => 'node1.obsidra.local',
-            'scheme' => 'http',
-            'behind_proxy' => false,
-            'memory' => 32768,
-            'memory_overallocate' => 0,
-            'disk' => 102400,
-            'disk_overallocate' => 0,
-            'upload_size' => 100,
-            'daemon_token_id' => str_repeat('a', 16),
-            'daemon_token' => encrypt(str_repeat('b', 64)),
-            'daemonListen' => 8080,
-            'daemonSFTP' => 2022,
-            'daemonBase' => '/var/lib/pterodactyl/volumes',
-            'maintenance_mode' => false,
-        ]);
-        Allocation::create([
+        $location = Location::factory()->create();
+        $node = Node::factory()->create(['location_id' => $location->id]);
+        Allocation::factory()->create([
             'node_id' => $node->id,
             'ip' => '127.0.0.1',
             'port' => 25565,
+            'server_id' => null,
         ]);
 
         $plan = ServicePlan::create([
