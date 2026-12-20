@@ -259,6 +259,8 @@ Route::group(['prefix' => 'plans'], function () {
 Route::group(['prefix' => 'website'], function () {
     Route::get('/', [Admin\WebsiteStudioController::class, 'index'])->name('admin.website.index');
     Route::get('/themes', [Admin\WebsiteStudioController::class, 'themes'])->name('admin.website.themes');
+    Route::get('/templates/{key}/preview', [Admin\WebsiteStudioController::class, 'previewTemplate'])->name('admin.website.templates.preview');
+    Route::post('/themes/{key}/install', [Admin\WebsiteStudioController::class, 'installTemplate'])->name('admin.website.themes.install');
     Route::post('/themes/{key}/activate', [Admin\WebsiteStudioController::class, 'activateTheme'])->name('admin.website.themes.activate');
     Route::patch('/themes/{theme:id}', [Admin\WebsiteStudioController::class, 'updateTheme'])->name('admin.website.themes.update');
 

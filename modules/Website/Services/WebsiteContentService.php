@@ -239,4 +239,52 @@ class WebsiteContentService
             default => ['title' => ucfirst($type)],
         };
     }
+
+    public function installTemplate(string $key, ?WebsitePage $page = null): WebsiteTheme
+    {
+        $template = app(WebsiteTemplateRegistry::class)->find($key);
+        if ($template === null) {
+            throw new RuntimeException("Template [{$key}] not found.");
+        }
+
+        return DB::transaction(function () use ($template, $page) {
+            WebsiteTheme::query()->update(['is_active' => false]);
+
+            $theme = WebsiteTheme::query()->updateOrCreate(
+                ['key' => $template['key']],
+                [
+                    'name' => $template['name'],
+                    'description' => $template['description'],
+                    'is_active' => true,
+                    'design_tokens' => $template['design_tokens'],
+                    'header_config' => $template['header_config'],
+                    'footer_config' => $template['footer_config'],
+                    'branding' => [
+                        'brand_name' => 'OBSIDRA',
+                        'logo_url' => null,
+                        'favicon_url' => '/favicons/favicon.ico',
+                    ],
+                ]
+            );
+
+            $targetPage = $page ?? WebsitePage::query()->where('is_homepage', true)->first();
+            if ($targetPage !== null) {
+                $targetPage->sections()->delete();
+                foreach ($template['sections'] as $index => $sec) {
+                    WebsiteSection::create([
+                        'page_id' => $targetPage->id,
+                        'type' => $sec['type'],
+                        'label' => $sec['label'],
+                        'sort_order' => $index + 1,
+                        'is_visible' => true,
+                        'draft_config' => $sec['config'],
+                        'published_config' => $sec['config'],
+                    ]);
+                }
+                $targetPage->forceFill(['is_published' => true, 'published_at' => now()])->save();
+            }
+
+            return $theme->refresh();
+        });
+    }
 }

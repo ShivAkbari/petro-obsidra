@@ -142,4 +142,43 @@ class WebsiteStudioTest extends IntegrationTestCase
             ->assertSee('Recent Webhook Events')
             ->assertSee('Integration & Security Audit Logs');
     }
+
+    public function testTemplateLibraryPreviewsAndInstallFlowWorksEndToEnd(): void
+    {
+        if (!defined('LARAVEL_START')) {
+            define('LARAVEL_START', microtime(true));
+        }
+
+        $admin = User::factory()->create(['root_admin' => true]);
+
+        // Template Library lists all 6 distinct hosting categories
+        $this->actingAs($admin)->get(route('admin.website.themes'))
+            ->assertOk()
+            ->assertSee('Cloud Hosting')
+            ->assertSee('VPS Hosting')
+            ->assertSee('Game Server Hosting')
+            ->assertSee('Dedicated Server Hosting')
+            ->assertSee('Web Hosting')
+            ->assertSee('Technology / SaaS');
+
+        // Preview all 6 templates via the shared rendering pipeline
+        foreach (['cloud-hosting', 'vps-hosting', 'game-hosting', 'dedicated-hosting', 'web-hosting', 'tech-saas'] as $key) {
+            $this->actingAs($admin)->get(route('admin.website.templates.preview', $key))->assertOk();
+        }
+
+        // Install Cloud Hosting (DarkHosting flagship)
+        $this->actingAs($admin)->post(route('admin.website.themes.install', 'cloud-hosting'))->assertRedirect();
+        $this->get('/store')->assertOk()->assertSee('Your cloud. Your infrastructure.')->assertSee('IN-DEL');
+
+        // Edit installed hero section draft & publish it
+        $home = WebsitePage::query()->where('is_homepage', true)->firstOrFail();
+        $hero = WebsiteSection::query()->where('page_id', $home->id)->where('type', 'hero')->firstOrFail();
+
+        $this->actingAs($admin)->patchJson(route('admin.website.sections.save', $hero->id), [
+            'config' => array_merge($hero->draft_config, ['title' => 'Custom Cloud Cluster']),
+        ])->assertOk();
+        $this->actingAs($admin)->postJson(route('admin.website.pages.publish', $home->id))->assertOk();
+
+        $this->get('/store')->assertOk()->assertSee('Custom Cloud Cluster');
+    }
 }

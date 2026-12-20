@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use PetroObsidra\Modules\Website\Services\WebsiteCatalogService;
 use PetroObsidra\Modules\Website\Services\WebsiteContentService;
+use PetroObsidra\Modules\Website\Services\WebsiteTemplateRegistry;
 use Prologue\Alerts\Facades\Alert;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\Models\PetroObsidra\IntegrationAuditLog;
@@ -37,12 +38,64 @@ class WebsiteStudioController extends Controller
         ]);
     }
 
-    public function themes(): View
+    public function themes(WebsiteTemplateRegistry $registry): View
     {
         return view('admin.website.themes', [
+            'templates' => $registry->all(),
             'themes' => WebsiteTheme::query()->orderBy('id')->get(),
             'activeTheme' => $this->content->getActiveTheme(),
         ]);
+    }
+
+    public function previewTemplate(string $key, WebsiteTemplateRegistry $registry): View
+    {
+        $tpl = $registry->find($key);
+        if ($tpl === null) {
+            abort(404);
+        }
+
+        $theme = new WebsiteTheme([
+            'key' => $tpl['key'],
+            'name' => $tpl['name'],
+            'design_tokens' => $tpl['design_tokens'],
+            'header_config' => $tpl['header_config'],
+            'footer_config' => $tpl['footer_config'],
+            'branding' => ['brand_name' => 'OBSIDRA', 'logo_url' => null, 'favicon_url' => '/favicons/favicon.ico'],
+        ]);
+
+        $page = new WebsitePage([
+            'title' => $tpl['name'],
+            'seo_title' => $tpl['name'],
+            'seo_description' => $tpl['description'],
+        ]);
+
+        $sections = array_map(fn ($s, $idx) => [
+            'id' => $idx + 1,
+            'type' => $s['type'],
+            'label' => $s['label'],
+            'config' => $s['config'],
+        ], $tpl['sections'], array_keys($tpl['sections']));
+
+        $panelUrl = rtrim((string) config('petro_obsidra.website.panel_url'), '/');
+
+        return view('website.page', [
+            'theme' => $theme,
+            'page' => $page,
+            'sections' => $sections,
+            'catalog' => $this->catalog->getPublicCatalog(null),
+            'panelUrl' => $panelUrl,
+            'isPreview' => true,
+            'isAuthenticated' => Auth::check(),
+            'user' => Auth::user(),
+        ]);
+    }
+
+    public function installTemplate(string $key): RedirectResponse
+    {
+        $theme = $this->content->installTemplate($key);
+        Alert::success("Installed template [{$theme->name}] onto your website.")->flash();
+
+        return redirect()->route('admin.website.themes');
     }
 
     public function activateTheme(string $key): RedirectResponse
