@@ -125,4 +125,20 @@ class WebsiteStudioTest extends IntegrationTestCase
         $this->actingAs($admin)->post(route('admin.website.themes.activate', 'nebula'))->assertRedirect();
         $this->get('/store')->assertOk()->assertSee('#3B82F6');
     }
+
+    public function testAdminCanViewWebhooksAndAuditLogsPage(): void
+    {
+        if (!defined('LARAVEL_START')) {
+            define('LARAVEL_START', microtime(true));
+        }
+
+        $admin = User::factory()->create(['root_admin' => true]);
+        $customer = User::factory()->create(['root_admin' => false]);
+
+        $this->actingAs($customer)->get(route('admin.website.logs'))->assertForbidden();
+
+        $this->actingAs($admin)->get(route('admin.website.logs'))
+            ->assertOk()
+            ->assertSee('Webhooks & Security Audit');
+    }
 }

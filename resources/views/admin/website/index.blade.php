@@ -37,6 +37,7 @@
             <div class="box-body" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                 <a href="{{ route('admin.website.editor') }}" class="btn btn-primary btn-sm"><i class="fa fa-columns"></i> Open Visual Editor</a>
                 <a href="{{ route('admin.website.themes') }}" class="btn btn-default btn-sm"><i class="fa fa-sliders"></i> Themes &amp; Branding</a>
+                <a href="{{ route('admin.website.logs') }}" class="btn btn-default btn-sm"><i class="fa fa-shield"></i> Webhooks &amp; Audit</a>
                 <a href="{{ url('/store') }}" target="_blank" class="btn btn-default btn-sm"><i class="fa fa-external-link"></i> View Public Site</a>
             </div>
         </div>

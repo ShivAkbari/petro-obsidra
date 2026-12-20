@@ -18,5 +18,14 @@ The core Pterodactyl Panel source code and MIT license (`LICENSE.md`) are preser
 - `integrations/` — Contracts and credential-gated clients for `ObsidraCore`, `Razorpay`, `Discord`, `Cloudflare`, `Domains`, `WebHosting`, and `Vps`.
 
 ## Implemented vs Planned
-- **Implemented:** Modular PSR-4 layout, service provider registration, additive DB schema & Eloquent models, OIDC & identity mapping services, provider-scoped node/resource sync, Integration API v1 + HMAC middleware, dark obsidian theme, and unit tests.
-- **Planned:** Full OIDC web login controller/routes for browser SSO, queue worker for `webhook_events` retries, and concrete provider adapters for VPS/WebHosting/Domains/Cloudflare/Discord once live credentials are provisioned.
+- **Implemented:**
+  - Modular PSR-4 layout (`modules/*`, `integrations/*`) and `PetroObsidraServiceProvider`.
+  - Additive DB schema & Eloquent models (identity mappings, providers, node mappings, service ownership, webhooks, audit logs, plans/categories/purchases/services, website themes/pages/sections/plan display).
+  - OIDC service + `/auth/oidc/redirect` & `/auth/oidc/callback`, `/auth/register`, identity mapping, and token revocation.
+  - Provider-scoped node/resource sync (`NodeSyncService`, `ServerSyncService`).
+  - Integration API v1 (`/api/integration/v1/*`), Application API `PLANS` resource (`/api/application/plans`), Client Plans & My Plans API (`/api/client/plans`, `/api/client/my-plans`), and Razorpay/Cashfree webhook ingestion (`/api/webhooks/razorpay`, `/api/webhooks/cashfree`).
+  - Plans & Websites module with automatic Pterodactyl `Server` provisioning (`PlanServerProvisioner`) and encrypted Razorpay & Cashfree gateways (`/admin/plans/gateways`).
+  - Unified Public Website (`/store` or `OBSIDRA_WEBSITE_DOMAIN`), 4-theme Template Engine (`Obsidian`, `Nebula`, `Minimal`, `Gaming`), Admin Website Studio (`/admin/website`), 3-Column Visual Website Editor (`/admin/website/editor`), and Webhooks/Audit Viewer (`/admin/website/logs`).
+  - 22 automated PHPUnit unit & feature tests.
+- **Planned:**
+  - Live external provider adapters for VPS (Proxmox/VirtFusion), Web Hosting (cPanel/DirectAdmin), Domain Registrars, Cloudflare DNS, and Discord role rewards once live credentials are provisioned.

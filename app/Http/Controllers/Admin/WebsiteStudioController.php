@@ -12,6 +12,8 @@ use PetroObsidra\Modules\Website\Services\WebsiteCatalogService;
 use PetroObsidra\Modules\Website\Services\WebsiteContentService;
 use Prologue\Alerts\Facades\Alert;
 use Pterodactyl\Http\Controllers\Controller;
+use Pterodactyl\Models\PetroObsidra\IntegrationAuditLog;
+use Pterodactyl\Models\PetroObsidra\WebhookEvent;
 use Pterodactyl\Models\PetroObsidra\WebsitePage;
 use Pterodactyl\Models\PetroObsidra\WebsiteSection;
 use Pterodactyl\Models\PetroObsidra\WebsiteTheme;
@@ -277,6 +279,14 @@ class WebsiteStudioController extends Controller
         return response()->json([
             'status' => 'published',
             'published_at' => optional($published->published_at)->toIso8601String(),
+        ]);
+    }
+
+    public function logs(): View
+    {
+        return view('admin.website.logs', [
+            'webhooks' => WebhookEvent::query()->orderByDesc('id')->limit(30)->get(),
+            'audits' => IntegrationAuditLog::query()->orderByDesc('id')->limit(40)->get(),
         ]);
     }
 }

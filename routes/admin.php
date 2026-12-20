@@ -268,6 +268,7 @@ Route::group(['prefix' => 'website'], function () {
     Route::post('/plans/{planId}/display', [Admin\WebsiteStudioController::class, 'updatePlanDisplay'])->name('admin.website.plans.display');
 
     Route::get('/editor', [Admin\WebsiteStudioController::class, 'editor'])->name('admin.website.editor');
+    Route::get('/logs', [Admin\WebsiteStudioController::class, 'logs'])->name('admin.website.logs');
     Route::get('/preview/{page:id}', [Admin\WebsiteStudioController::class, 'preview'])->name('admin.website.preview');
 
     Route::post('/pages/{page:id}/sections', [Admin\WebsiteStudioController::class, 'addSection'])->name('admin.website.sections.add');
