@@ -8,9 +8,11 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use PetroObsidra\Modules\Plans\Services\PlanManagementService;
 use Pterodactyl\Http\Controllers\Api\Application\ApplicationApiController;
+use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\PetroObsidra\ServicePlan;
 use Pterodactyl\Services\Acl\Api\AdminAcl;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class PlanController extends ApplicationApiController
 {
@@ -21,7 +23,7 @@ class PlanController extends ApplicationApiController
 
     public function index(Request $request): JsonResponse
     {
-        $this->authorize(AdminAcl::RESOURCE_PLANS, AdminAcl::READ);
+        $this->authorizePlanAccess($request, AdminAcl::READ);
 
         $query = ServicePlan::query()->with(['category:id,name,slug,icon', 'egg:id,name,nest_id', 'node:id,name,fqdn']);
 
@@ -49,16 +51,16 @@ class PlanController extends ApplicationApiController
         ]);
     }
 
-    public function view(ServicePlan $plan): JsonResponse
+    public function view(Request $request, ServicePlan $plan): JsonResponse
     {
-        $this->authorize(AdminAcl::RESOURCE_PLANS, AdminAcl::READ);
+        $this->authorizePlanAccess($request, AdminAcl::READ);
 
         return response()->json($this->transform($plan->load(['category', 'egg', 'node'])));
     }
 
     public function store(Request $request): JsonResponse
     {
-        $this->authorize(AdminAcl::RESOURCE_PLANS, AdminAcl::WRITE);
+        $this->authorizePlanAccess($request, AdminAcl::WRITE);
 
         $validated = $request->validate([
             'category_id' => 'required|integer|exists:plan_categories,id',
@@ -90,7 +92,7 @@ class PlanController extends ApplicationApiController
 
     public function update(Request $request, ServicePlan $plan): JsonResponse
     {
-        $this->authorize(AdminAcl::RESOURCE_PLANS, AdminAcl::WRITE);
+        $this->authorizePlanAccess($request, AdminAcl::WRITE);
 
         $validated = $request->validate([
             'category_id' => 'sometimes|integer|exists:plan_categories,id',
@@ -120,9 +122,9 @@ class PlanController extends ApplicationApiController
         return response()->json($this->transform($updated->load(['category', 'egg', 'node'])));
     }
 
-    public function delete(ServicePlan $plan): Response|JsonResponse
+    public function delete(Request $request, ServicePlan $plan): Response|JsonResponse
     {
-        $this->authorize(AdminAcl::RESOURCE_PLANS, AdminAcl::WRITE);
+        $this->authorizePlanAccess($request, AdminAcl::WRITE);
 
         try {
             $this->plans->deletePlan($plan);
@@ -130,6 +132,14 @@ class PlanController extends ApplicationApiController
             return response('', 204);
         } catch (RuntimeException $e) {
             return response()->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
+    private function authorizePlanAccess(Request $request, int $action): void
+    {
+        $apiKey = $request->attributes->get('api_key');
+        if (!$apiKey instanceof ApiKey || !AdminAcl::check($apiKey, AdminAcl::RESOURCE_PLANS, $action)) {
+            throw new AccessDeniedHttpException('This action is unauthorized.');
         }
     }
 

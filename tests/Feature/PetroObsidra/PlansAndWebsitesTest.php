@@ -292,6 +292,10 @@ class PlansAndWebsitesTest extends IntegrationTestCase
         $this->assertSame('rzp_super_secret_value_999', $rzp->getConfig()['key_secret']);
         $this->assertSame('cf_super_secret_key_777', $cf->getConfig()['secret_key']);
 
+        if (!defined('LARAVEL_START')) {
+            define('LARAVEL_START', microtime(true));
+        }
+
         $page = $this->actingAs($admin)->get(route('admin.plans.gateways'))->assertOk();
         $page->assertDontSee('rzp_super_secret_value_999');
         $page->assertDontSee('rzp_wh_secret_888');
