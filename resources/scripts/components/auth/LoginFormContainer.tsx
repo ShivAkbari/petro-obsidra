@@ -15,41 +15,47 @@ const Container = styled.div`
     `};
 
     ${breakpoint('md')`
-        ${tw`p-10`}
-    `};
-
-    ${breakpoint('lg')`
-        ${tw`w-3/5`}
+        ${tw`p-8`}
     `};
 
     ${breakpoint('xl')`
         ${tw`w-full`}
-        max-width: 700px;
+        max-width: 460px;
     `};
 `;
 
 export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => (
     <Container>
-        {title && <h2 css={tw`text-3xl text-center text-neutral-100 font-medium py-4`}>{title}</h2>}
-        <FlashMessageRender css={tw`mb-2 px-1`} />
+        <div css={tw`text-center mb-6`}>
+            <div css={tw`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-obsidian-card border border-obsidian-border mb-4`}>
+                <span
+                    css={tw`inline-block w-2 h-2 rounded-full bg-violet-400`}
+                    style={{ boxShadow: '0 0 12px rgba(168, 121, 255, 0.9)' }}
+                />
+                <span css={tw`font-mono text-2xs uppercase tracking-widest text-neutral-200`}>
+                    Petro-OBSIDRA
+                </span>
+            </div>
+            {title && (
+                <h2 css={tw`text-2xl md:text-3xl text-center text-neutral-100 font-semibold tracking-tight`}>
+                    {title}
+                </h2>
+            )}
+            <p css={tw`text-xs text-neutral-300 mt-1.5`}>
+                Sign in to manage your OBSIDRA infrastructure &amp; plans.
+            </p>
+        </div>
+
+        <FlashMessageRender css={tw`mb-3 px-1`} />
+
         <Form {...props} ref={ref}>
-            <div css={tw`md:flex w-full bg-white shadow-lg rounded-lg p-6 md:pl-0 mx-1`}>
-                <div css={tw`flex-none select-none mb-6 md:mb-0 self-center`}>
-                    <img src={'/assets/svgs/pterodactyl.svg'} css={tw`block w-48 md:w-64 mx-auto`} />
-                </div>
-                <div css={tw`flex-1`}>{props.children}</div>
+            <div className={'obsidian-card rounded-xl p-6 md:p-7 mx-1'}>
+                <div css={tw`w-full`}>{props.children}</div>
             </div>
         </Form>
-        <p css={tw`text-center text-neutral-500 text-xs mt-4`}>
-            &copy; 2015 - {new Date().getFullYear()}&nbsp;
-            <a
-                rel={'noopener nofollow noreferrer'}
-                href={'https://pterodactyl.io'}
-                target={'_blank'}
-                css={tw`no-underline text-neutral-500 hover:text-neutral-300`}
-            >
-                Pterodactyl Software
-            </a>
+
+        <p css={tw`text-center text-neutral-400 text-xs mt-6 font-mono`}>
+            &copy; {new Date().getFullYear()} PETRO-OBSIDRA &middot; OBSIDRA Ecosystem
         </p>
     </Container>
 ));
