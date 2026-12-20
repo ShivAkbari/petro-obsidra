@@ -16,13 +16,31 @@ const IconSearch = () => (
     </svg>
 );
 const IconCheck = () => (
-    <svg className={'w-3.5 h-3.5 text-violet-400 shrink-0'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'2.5'}>
+    <svg
+        className={'w-3.5 h-3.5 text-violet-400 shrink-0'}
+        viewBox={'0 0 24 24'}
+        fill={'none'}
+        stroke={'currentColor'}
+        strokeWidth={'2.5'}
+    >
         <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'M5 13l4 4L19 7'} />
     </svg>
 );
 const IconCube = () => (
-    <svg className={'w-8 h-8 mx-auto mb-3 text-violet-400'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.8'}>
-        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'} />
+    <svg
+        className={'w-8 h-8 mx-auto mb-3 text-violet-400'}
+        viewBox={'0 0 24 24'}
+        fill={'none'}
+        stroke={'currentColor'}
+        strokeWidth={'1.8'}
+    >
+        <path
+            strokeLinecap={'round'}
+            strokeLinejoin={'round'}
+            d={
+                'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'
+            }
+        />
     </svg>
 );
 const IconTimes = () => (
@@ -89,7 +107,9 @@ export default () => {
             if (gateway === 'razorpay' || gateway === 'cashfree') {
                 const checkout = await createGatewayCheckout(plan.slug, gateway);
                 setSuccessMessage(
-                    `${gateway.toUpperCase()} order created (${checkout.order_id}). Complete payment in gateway checkout to activate.`
+                    `${gateway.toUpperCase()} order created (${
+                        checkout.order_id
+                    }). Complete payment in gateway checkout to activate.`
                 );
                 setDetailPlan(null);
                 return;
@@ -145,15 +165,25 @@ export default () => {
             </div>
 
             {successMessage && (
-                <div className={'mb-6 p-4 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-400 flex items-center justify-between'}>
+                <div
+                    className={
+                        'mb-6 p-4 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-400 flex items-center justify-between'
+                    }
+                >
                     <span className={'text-sm'}>{successMessage}</span>
                     <div className={'flex items-center gap-4 ml-4'}>
                         {provisionedServerUrl && (
-                            <Link to={provisionedServerUrl} className={'text-xs font-semibold uppercase tracking-wider text-violet-300 underline'}>
+                            <Link
+                                to={provisionedServerUrl}
+                                className={'text-xs font-semibold uppercase tracking-wider text-violet-300 underline'}
+                            >
                                 Open Server
                             </Link>
                         )}
-                        <Link to={'/my-plans'} className={'text-xs font-semibold uppercase tracking-wider text-neutral-100 underline'}>
+                        <Link
+                            to={'/my-plans'}
+                            className={'text-xs font-semibold uppercase tracking-wider text-neutral-100 underline'}
+                        >
                             Go to My Plans
                         </Link>
                     </div>
@@ -167,14 +197,19 @@ export default () => {
             )}
 
             <div className={'mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4'}>
-                <div className={'inline-flex flex-wrap items-center gap-1 self-start rounded-full border border-obsidian-border bg-obsidian-card p-1'}>
+                <div
+                    className={
+                        'inline-flex flex-wrap items-center gap-1 self-start rounded-full border border-obsidian-border bg-obsidian-card p-1'
+                    }
+                >
                     <button
                         type={'button'}
                         onClick={() => setSelectedCategory('')}
-                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${selectedCategory === ''
-                            ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
-                            : 'text-neutral-300 hover:text-neutral-100'
-                            }`}
+                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+                            selectedCategory === ''
+                                ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
+                                : 'text-neutral-300 hover:text-neutral-100'
+                        }`}
                     >
                         All Categories
                     </button>
@@ -183,10 +218,11 @@ export default () => {
                             key={cat.id}
                             type={'button'}
                             onClick={() => setSelectedCategory(cat.slug)}
-                            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${selectedCategory === cat.slug
-                                ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
-                                : 'text-neutral-300 hover:text-neutral-100'
-                                }`}
+                            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+                                selectedCategory === cat.slug
+                                    ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
+                                    : 'text-neutral-300 hover:text-neutral-100'
+                            }`}
                         >
                             {cat.name}
                         </button>
@@ -199,11 +235,15 @@ export default () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder={'Search plans...'}
-                        className={'w-full md:w-64 px-4 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs text-neutral-100 placeholder-neutral-400 focus:border-violet-500'}
+                        className={
+                            'w-full md:w-64 px-4 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs text-neutral-100 placeholder-neutral-400 focus:border-violet-500'
+                        }
                     />
                     <button
                         type={'submit'}
-                        className={'px-3.5 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs text-neutral-300 hover:border-violet-500 hover:text-violet-400 transition-colors'}
+                        className={
+                            'px-3.5 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs text-neutral-300 hover:border-violet-500 hover:text-violet-400 transition-colors'
+                        }
                     >
                         <IconSearch />
                     </button>
@@ -222,64 +262,95 @@ export default () => {
                     {plans.map((plan) => (
                         <article
                             key={plan.id}
-                            className={'obsidian-card rounded-xl p-7 flex flex-col justify-between gap-7 hover:border-violet-500/60 transition-all'}
+                            className={
+                                'obsidian-card rounded-xl p-7 flex flex-col justify-between gap-7 hover:border-violet-500/60 transition-all'
+                            }
                         >
                             <div>
                                 <div className={'flex items-center justify-between gap-2 mb-3'}>
                                     <span className={'font-mono text-2xs uppercase tracking-widest text-neutral-300'}>
                                         {plan.category?.name || 'Service'}
                                     </span>
-                                    <span className={'rounded-full px-2.5 py-0.5 text-2xs font-medium bg-violet-900 text-neutral-200 border border-obsidian-outline'}>
+                                    <span
+                                        className={
+                                            'rounded-full px-2.5 py-0.5 text-2xs font-medium bg-violet-900 text-neutral-200 border border-obsidian-outline'
+                                        }
+                                    >
                                         {formatCycle(plan.billing_cycle)}
                                     </span>
                                 </div>
 
                                 <h2 className={'text-xl font-header font-semibold text-neutral-100'}>{plan.name}</h2>
                                 {plan.description && (
-                                    <p className={'text-xs text-neutral-300 mt-2 leading-relaxed'}>{plan.description}</p>
+                                    <p className={'text-xs text-neutral-300 mt-2 leading-relaxed'}>
+                                        {plan.description}
+                                    </p>
                                 )}
 
                                 <div className={'mt-5 pb-5 border-b border-obsidian-border flex items-baseline gap-2'}>
                                     <span className={'font-mono text-3xl font-medium text-neutral-100'}>
                                         {plan.formatted_price}
                                     </span>
-                                    <span className={'text-xs text-neutral-300'}>/ {formatCycle(plan.billing_cycle)}</span>
+                                    <span className={'text-xs text-neutral-300'}>
+                                        / {formatCycle(plan.billing_cycle)}
+                                    </span>
                                 </div>
 
                                 <div className={'mt-5 space-y-2.5 text-xs text-neutral-300'}>
                                     <div>
                                         <div className={'flex justify-between mb-1'}>
                                             <span>CPU Allocation</span>
-                                            <span className={'font-mono text-neutral-100'}>{plan.resources.cpu_limit}%</span>
+                                            <span className={'font-mono text-neutral-100'}>
+                                                {plan.resources.cpu_limit}%
+                                            </span>
                                         </div>
                                         <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
                                             <div
                                                 className={'h-full bg-violet-500 rounded-full'}
-                                                style={{ width: `${Math.min(100, (plan.resources.cpu_limit / maxSpecs.cpu) * 100)}%` }}
+                                                style={{
+                                                    width: `${Math.min(
+                                                        100,
+                                                        (plan.resources.cpu_limit / maxSpecs.cpu) * 100
+                                                    )}%`,
+                                                }}
                                             />
                                         </div>
                                     </div>
                                     <div>
                                         <div className={'flex justify-between mb-1'}>
                                             <span>Memory</span>
-                                            <span className={'font-mono text-neutral-100'}>{formatMb(plan.resources.ram_limit_mb)}</span>
+                                            <span className={'font-mono text-neutral-100'}>
+                                                {formatMb(plan.resources.ram_limit_mb)}
+                                            </span>
                                         </div>
                                         <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
                                             <div
                                                 className={'h-full bg-violet-500 rounded-full'}
-                                                style={{ width: `${Math.min(100, (plan.resources.ram_limit_mb / maxSpecs.ram) * 100)}%` }}
+                                                style={{
+                                                    width: `${Math.min(
+                                                        100,
+                                                        (plan.resources.ram_limit_mb / maxSpecs.ram) * 100
+                                                    )}%`,
+                                                }}
                                             />
                                         </div>
                                     </div>
                                     <div>
                                         <div className={'flex justify-between mb-1'}>
                                             <span>Storage</span>
-                                            <span className={'font-mono text-neutral-100'}>{formatMb(plan.resources.storage_limit_mb)}</span>
+                                            <span className={'font-mono text-neutral-100'}>
+                                                {formatMb(plan.resources.storage_limit_mb)}
+                                            </span>
                                         </div>
                                         <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
                                             <div
                                                 className={'h-full bg-violet-500 rounded-full'}
-                                                style={{ width: `${Math.min(100, (plan.resources.storage_limit_mb / maxSpecs.disk) * 100)}%` }}
+                                                style={{
+                                                    width: `${Math.min(
+                                                        100,
+                                                        (plan.resources.storage_limit_mb / maxSpecs.disk) * 100
+                                                    )}%`,
+                                                }}
                                             />
                                         </div>
                                     </div>
@@ -294,7 +365,10 @@ export default () => {
                                 {plan.resources.features.length > 0 && (
                                     <ul className={'mt-5 pt-5 border-t border-obsidian-border space-y-2.5'}>
                                         {plan.resources.features.map((feat, idx) => (
-                                            <li key={idx} className={'text-xs text-neutral-300 flex items-center gap-2.5'}>
+                                            <li
+                                                key={idx}
+                                                className={'text-xs text-neutral-300 flex items-center gap-2.5'}
+                                            >
                                                 <IconCheck />
                                                 <span>{feat}</span>
                                             </li>
@@ -305,11 +379,19 @@ export default () => {
 
                             <div className={'space-y-3'}>
                                 <div>
-                                    <label className={'block text-2xs font-mono uppercase tracking-wider text-neutral-300 mb-1'}>
+                                    <label
+                                        className={
+                                            'block text-2xs font-mono uppercase tracking-wider text-neutral-300 mb-1'
+                                        }
+                                    >
                                         Payment Gateway
                                     </label>
                                     {plan.available_gateways.length === 0 ? (
-                                        <div className={'px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-400'}>
+                                        <div
+                                            className={
+                                                'px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-400'
+                                            }
+                                        >
                                             No payment gateway configured
                                         </div>
                                     ) : (
@@ -321,7 +403,9 @@ export default () => {
                                                     [plan.slug]: e.target.value,
                                                 }))
                                             }
-                                            className={'w-full px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-100 focus:border-violet-500'}
+                                            className={
+                                                'w-full px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-100 focus:border-violet-500'
+                                            }
                                         >
                                             <option value={''}>Select gateway...</option>
                                             {plan.available_gateways.map((gw) => (
@@ -329,8 +413,8 @@ export default () => {
                                                     {gw === 'razorpay'
                                                         ? 'Razorpay'
                                                         : gw === 'cashfree'
-                                                            ? 'Cashfree'
-                                                            : 'Manual Test Activation'}
+                                                        ? 'Cashfree'
+                                                        : 'Manual Test Activation'}
                                                 </option>
                                             ))}
                                         </select>
@@ -340,7 +424,9 @@ export default () => {
                                     <button
                                         type={'button'}
                                         onClick={() => setDetailPlan(plan)}
-                                        className={'px-4 py-2.5 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs font-medium text-neutral-200 hover:border-violet-400 transition-colors'}
+                                        className={
+                                            'px-4 py-2.5 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs font-medium text-neutral-200 hover:border-violet-400 transition-colors'
+                                        }
                                     >
                                         Details
                                     </button>
@@ -348,7 +434,9 @@ export default () => {
                                         type={'button'}
                                         disabled={activatingSlug === plan.slug || !selectedGateways[plan.slug]}
                                         onClick={() => handlePurchase(plan)}
-                                        className={'flex-1 px-4 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'}
+                                        className={
+                                            'flex-1 px-4 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'
+                                        }
                                     >
                                         {activatingSlug === plan.slug ? 'Processing...' : 'Purchase / Activate'}
                                     </button>
@@ -364,28 +452,73 @@ export default () => {
                     <div className={'obsidian-card rounded-xl max-w-lg w-full p-6'}>
                         <div className={'flex items-center justify-between border-b border-obsidian-border pb-3 mb-4'}>
                             <h3 className={'text-lg font-header font-semibold text-neutral-100'}>{detailPlan.name}</h3>
-                            <button type={'button'} onClick={() => setDetailPlan(null)} className={'text-neutral-300 hover:text-neutral-100'}>
+                            <button
+                                type={'button'}
+                                onClick={() => setDetailPlan(null)}
+                                className={'text-neutral-300 hover:text-neutral-100'}
+                            >
                                 <IconTimes />
                             </button>
                         </div>
-                        <p className={'text-sm text-neutral-300 mb-4'}>{detailPlan.description || 'No description provided.'}</p>
-                        <div className={'grid grid-cols-2 gap-3 text-xs bg-black p-4 rounded-lg border border-obsidian-border mb-5 font-mono'}>
-                            <div>Category: <strong className={'text-neutral-100'}>{detailPlan.category?.name}</strong></div>
-                            <div>Cycle: <strong className={'text-neutral-100'}>{formatCycle(detailPlan.billing_cycle)}</strong></div>
-                            <div>Price: <strong className={'text-violet-400'}>{detailPlan.formatted_price}</strong></div>
-                            <div>CPU: <strong className={'text-neutral-100'}>{detailPlan.resources.cpu_limit}%</strong></div>
-                            <div>RAM: <strong className={'text-neutral-100'}>{formatMb(detailPlan.resources.ram_limit_mb)}</strong></div>
-                            <div>Storage: <strong className={'text-neutral-100'}>{formatMb(detailPlan.resources.storage_limit_mb)}</strong></div>
-                            <div>Bandwidth: <strong className={'text-neutral-100'}>{formatMb(detailPlan.resources.bandwidth_limit_mb)}</strong></div>
-                            <div>Servers: <strong className={'text-neutral-100'}>{detailPlan.resources.server_limit}</strong></div>
-                            <div>Databases: <strong className={'text-neutral-100'}>{detailPlan.resources.database_limit}</strong></div>
-                            <div>Backups: <strong className={'text-neutral-100'}>{detailPlan.resources.backup_limit}</strong></div>
+                        <p className={'text-sm text-neutral-300 mb-4'}>
+                            {detailPlan.description || 'No description provided.'}
+                        </p>
+                        <div
+                            className={
+                                'grid grid-cols-2 gap-3 text-xs bg-black p-4 rounded-lg border border-obsidian-border mb-5 font-mono'
+                            }
+                        >
+                            <div>
+                                Category: <strong className={'text-neutral-100'}>{detailPlan.category?.name}</strong>
+                            </div>
+                            <div>
+                                Cycle:{' '}
+                                <strong className={'text-neutral-100'}>{formatCycle(detailPlan.billing_cycle)}</strong>
+                            </div>
+                            <div>
+                                Price: <strong className={'text-violet-400'}>{detailPlan.formatted_price}</strong>
+                            </div>
+                            <div>
+                                CPU: <strong className={'text-neutral-100'}>{detailPlan.resources.cpu_limit}%</strong>
+                            </div>
+                            <div>
+                                RAM:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {formatMb(detailPlan.resources.ram_limit_mb)}
+                                </strong>
+                            </div>
+                            <div>
+                                Storage:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {formatMb(detailPlan.resources.storage_limit_mb)}
+                                </strong>
+                            </div>
+                            <div>
+                                Bandwidth:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {formatMb(detailPlan.resources.bandwidth_limit_mb)}
+                                </strong>
+                            </div>
+                            <div>
+                                Servers:{' '}
+                                <strong className={'text-neutral-100'}>{detailPlan.resources.server_limit}</strong>
+                            </div>
+                            <div>
+                                Databases:{' '}
+                                <strong className={'text-neutral-100'}>{detailPlan.resources.database_limit}</strong>
+                            </div>
+                            <div>
+                                Backups:{' '}
+                                <strong className={'text-neutral-100'}>{detailPlan.resources.backup_limit}</strong>
+                            </div>
                         </div>
                         <div className={'flex justify-end gap-2.5'}>
                             <button
                                 type={'button'}
                                 onClick={() => setDetailPlan(null)}
-                                className={'px-4 py-2 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs text-neutral-200'}
+                                className={
+                                    'px-4 py-2 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs text-neutral-200'
+                                }
                             >
                                 Close
                             </button>
@@ -393,7 +526,9 @@ export default () => {
                                 type={'button'}
                                 disabled={activatingSlug === detailPlan.slug || !selectedGateways[detailPlan.slug]}
                                 onClick={() => handlePurchase(detailPlan)}
-                                className={'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 text-xs font-semibold text-black'}
+                                className={
+                                    'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 text-xs font-semibold text-black'
+                                }
                             >
                                 {activatingSlug === detailPlan.slug ? 'Processing...' : 'Confirm Purchase'}
                             </button>

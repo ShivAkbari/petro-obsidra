@@ -85,7 +85,9 @@ const LoginContainer = ({ history }: RouteComponentProps) => {
                             size={'xlarge'}
                             isLoading={isSubmitting}
                             disabled={isSubmitting}
-                            className={'w-full rounded-lg bg-violet-500 hover:bg-violet-400 text-black font-semibold border-0 shadow-[0_0_24px_rgba(168,121,255,0.32)]'}
+                            className={
+                                'w-full rounded-lg bg-violet-500 hover:bg-violet-400 text-black font-semibold border-0 shadow-[0_0_24px_rgba(168,121,255,0.32)]'
+                            }
                         >
                             Sign In
                         </Button>

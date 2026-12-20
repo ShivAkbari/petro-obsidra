@@ -5,7 +5,13 @@ import Spinner from '@/components/elements/Spinner';
 import { CustomerService, getMyPlans } from '@/api/plans/getPlans';
 
 const IconLayers = () => (
-    <svg className={'w-8 h-8 mx-auto mb-3 text-violet-400'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.8'}>
+    <svg
+        className={'w-8 h-8 mx-auto mb-3 text-violet-400'}
+        viewBox={'0 0 24 24'}
+        fill={'none'}
+        stroke={'currentColor'}
+        strokeWidth={'1.8'}
+    >
         <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'m12 2 10 5-10 5L2 7l10-5z'} />
         <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'m2 17 10 5 10-5M2 12l10 5 10-5'} />
     </svg>
@@ -60,7 +66,9 @@ export default () => {
                 </div>
                 <Link
                     to={'/plans'}
-                    className={'inline-flex items-center self-start px-5 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'}
+                    className={
+                        'inline-flex items-center self-start px-5 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'
+                    }
                 >
                     Browse Plans
                 </Link>
@@ -80,7 +88,9 @@ export default () => {
                     <p className={'text-sm mb-5'}>You have not activated any plans yet.</p>
                     <Link
                         to={'/plans'}
-                        className={'inline-block px-5 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black'}
+                        className={
+                            'inline-block px-5 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black'
+                        }
                     >
                         Explore Available Plans
                     </Link>
@@ -90,7 +100,9 @@ export default () => {
                     {services.map((svc) => (
                         <article
                             key={svc.service_uuid}
-                            className={'obsidian-card rounded-xl p-6 flex flex-col justify-between hover:border-violet-500/60 transition-all'}
+                            className={
+                                'obsidian-card rounded-xl p-6 flex flex-col justify-between hover:border-violet-500/60 transition-all'
+                            }
                         >
                             <div>
                                 <div className={'flex items-center justify-between gap-2 mb-3'}>
@@ -108,7 +120,9 @@ export default () => {
                                     </span>
                                 </div>
 
-                                <h2 className={'text-xl font-header font-semibold text-neutral-100'}>{svc.plan_name}</h2>
+                                <h2 className={'text-xl font-header font-semibold text-neutral-100'}>
+                                    {svc.plan_name}
+                                </h2>
 
                                 <div className={'mt-4 grid grid-cols-2 gap-2.5 text-xs text-neutral-300'}>
                                     <div>
@@ -126,17 +140,36 @@ export default () => {
                                         </span>
                                     </div>
                                     <div>
-                                        Cycle: <span className={'text-neutral-100'}>{formatCycle(svc.billing_cycle)}</span>
+                                        Cycle:{' '}
+                                        <span className={'text-neutral-100'}>{formatCycle(svc.billing_cycle)}</span>
                                     </div>
                                     <div>
-                                        Provisioning: <span className={'font-mono text-neutral-100'}>{svc.provisioning_status}</span>
+                                        Provisioning:{' '}
+                                        <span className={'font-mono text-neutral-100'}>{svc.provisioning_status}</span>
                                     </div>
                                 </div>
 
-                                <div className={'mt-4 pt-4 border-t border-obsidian-border grid grid-cols-3 gap-2 text-xs font-mono text-neutral-300'}>
-                                    <div>CPU: <span className={'text-neutral-100'}>{svc.resource_limits.cpu_limit}%</span></div>
-                                    <div>RAM: <span className={'text-neutral-100'}>{formatMb(svc.resource_limits.ram_limit_mb)}</span></div>
-                                    <div>Disk: <span className={'text-neutral-100'}>{formatMb(svc.resource_limits.storage_limit_mb)}</span></div>
+                                <div
+                                    className={
+                                        'mt-4 pt-4 border-t border-obsidian-border grid grid-cols-3 gap-2 text-xs font-mono text-neutral-300'
+                                    }
+                                >
+                                    <div>
+                                        CPU:{' '}
+                                        <span className={'text-neutral-100'}>{svc.resource_limits.cpu_limit}%</span>
+                                    </div>
+                                    <div>
+                                        RAM:{' '}
+                                        <span className={'text-neutral-100'}>
+                                            {formatMb(svc.resource_limits.ram_limit_mb)}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        Disk:{' '}
+                                        <span className={'text-neutral-100'}>
+                                            {formatMb(svc.resource_limits.storage_limit_mb)}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -144,7 +177,9 @@ export default () => {
                                 {svc.server?.uuid_short && (
                                     <Link
                                         to={`/server/${svc.server.uuid_short}`}
-                                        className={'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black transition-all'}
+                                        className={
+                                            'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black transition-all'
+                                        }
                                     >
                                         Open Server
                                     </Link>
@@ -152,7 +187,9 @@ export default () => {
                                 <button
                                     type={'button'}
                                     onClick={() => setSelectedService(svc)}
-                                    className={'px-4 py-2 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs font-medium text-neutral-200 hover:border-violet-400 transition-colors'}
+                                    className={
+                                        'px-4 py-2 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs font-medium text-neutral-200 hover:border-violet-400 transition-colors'
+                                    }
                                 >
                                     View Plan Details
                                 </button>
@@ -178,26 +215,85 @@ export default () => {
                             </button>
                         </div>
 
-                        <div className={'grid grid-cols-2 gap-3 text-xs bg-black p-4 rounded-lg border border-obsidian-border mb-5 font-mono'}>
-                            <div>Service ID: <code className={'text-violet-400'}>{selectedService.service_uuid}</code></div>
-                            <div>Status: <strong className={'text-neutral-100'}>{selectedService.status.toUpperCase()}</strong></div>
-                            <div>Category: <strong className={'text-neutral-100'}>{selectedService.category?.name}</strong></div>
-                            <div>Cycle: <strong className={'text-neutral-100'}>{formatCycle(selectedService.billing_cycle)}</strong></div>
-                            <div>CPU: <strong className={'text-neutral-100'}>{selectedService.resource_limits.cpu_limit}%</strong></div>
-                            <div>RAM: <strong className={'text-neutral-100'}>{formatMb(selectedService.resource_limits.ram_limit_mb)}</strong></div>
-                            <div>Storage: <strong className={'text-neutral-100'}>{formatMb(selectedService.resource_limits.storage_limit_mb)}</strong></div>
-                            <div>Bandwidth: <strong className={'text-neutral-100'}>{formatMb(selectedService.resource_limits.bandwidth_limit_mb)}</strong></div>
-                            <div>Databases: <strong className={'text-neutral-100'}>{selectedService.resource_limits.database_limit}</strong></div>
-                            <div>Backups: <strong className={'text-neutral-100'}>{selectedService.resource_limits.backup_limit}</strong></div>
-                            <div>Servers: <strong className={'text-neutral-100'}>{selectedService.resource_limits.server_limit}</strong></div>
-                            <div>Mode: <strong className={'text-neutral-100'}>{selectedService.purchase?.payment_method || '-'}</strong></div>
+                        <div
+                            className={
+                                'grid grid-cols-2 gap-3 text-xs bg-black p-4 rounded-lg border border-obsidian-border mb-5 font-mono'
+                            }
+                        >
+                            <div>
+                                Service ID: <code className={'text-violet-400'}>{selectedService.service_uuid}</code>
+                            </div>
+                            <div>
+                                Status:{' '}
+                                <strong className={'text-neutral-100'}>{selectedService.status.toUpperCase()}</strong>
+                            </div>
+                            <div>
+                                Category:{' '}
+                                <strong className={'text-neutral-100'}>{selectedService.category?.name}</strong>
+                            </div>
+                            <div>
+                                Cycle:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {formatCycle(selectedService.billing_cycle)}
+                                </strong>
+                            </div>
+                            <div>
+                                CPU:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {selectedService.resource_limits.cpu_limit}%
+                                </strong>
+                            </div>
+                            <div>
+                                RAM:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {formatMb(selectedService.resource_limits.ram_limit_mb)}
+                                </strong>
+                            </div>
+                            <div>
+                                Storage:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {formatMb(selectedService.resource_limits.storage_limit_mb)}
+                                </strong>
+                            </div>
+                            <div>
+                                Bandwidth:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {formatMb(selectedService.resource_limits.bandwidth_limit_mb)}
+                                </strong>
+                            </div>
+                            <div>
+                                Databases:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {selectedService.resource_limits.database_limit}
+                                </strong>
+                            </div>
+                            <div>
+                                Backups:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {selectedService.resource_limits.backup_limit}
+                                </strong>
+                            </div>
+                            <div>
+                                Servers:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {selectedService.resource_limits.server_limit}
+                                </strong>
+                            </div>
+                            <div>
+                                Mode:{' '}
+                                <strong className={'text-neutral-100'}>
+                                    {selectedService.purchase?.payment_method || '-'}
+                                </strong>
+                            </div>
                         </div>
 
                         <div className={'flex justify-end'}>
                             <button
                                 type={'button'}
                                 onClick={() => setSelectedService(null)}
-                                className={'px-4 py-2 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs text-neutral-200'}
+                                className={
+                                    'px-4 py-2 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs text-neutral-200'
+                                }
                             >
                                 Close
                             </button>
