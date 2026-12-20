@@ -129,6 +129,11 @@
                                 <i class="fa fa-cubes"></i> <span>Plans &amp; Websites</span>
                             </a>
                         </li>
+                        <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.website') ?: 'active' }}">
+                            <a href="{{ route('admin.website.index') }}">
+                                <i class="fa fa-paint-brush"></i> <span>Website Studio</span>
+                            </a>
+                        </li>
                     </ul>
                 </section>
             </aside>

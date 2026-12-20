@@ -1,0 +1,82 @@
+<?php
+
+namespace Pterodactyl\Tests\Feature\PetroObsidra;
+
+use Pterodactyl\Models\PetroObsidra\PlanCategory;
+use Pterodactyl\Models\PetroObsidra\ServicePlan;
+use Pterodactyl\Models\PetroObsidra\WebsitePage;
+use Pterodactyl\Models\PetroObsidra\WebsiteSection;
+use Pterodactyl\Models\User;
+use Pterodactyl\Tests\Integration\IntegrationTestCase;
+
+class WebsiteStudioTest extends IntegrationTestCase
+{
+    public function testPublicStorefrontRendersLiveDbPlansWithoutApiKey(): void
+    {
+        $category = PlanCategory::query()->firstOrFail();
+        ServicePlan::create([
+            'category_id' => $category->id,
+            'name' => 'Website Live VPS',
+            'slug' => 'website-live-vps',
+            'price_minor' => 2500,
+            'currency' => 'USD',
+            'billing_cycle' => 'monthly',
+            'cpu_limit' => 200,
+            'ram_limit_mb' => 4096,
+            'storage_limit_mb' => 40960,
+            'bandwidth_limit_mb' => 102400,
+            'database_limit' => 2,
+            'backup_limit' => 2,
+            'server_limit' => 1,
+            'allowed_gateways' => ['razorpay'],
+            'visibility' => 'public',
+            'is_active' => true,
+        ]);
+
+        $res = $this->get('/store')->assertOk();
+        $res->assertSee('Host. Manage. Scale.');
+        $res->assertSee('Website Live VPS');
+        $res->assertSee('25.00 USD');
+    }
+
+    public function testUnifiedAuthRedirectsWorkFromStorefront(): void
+    {
+        $this->get('/store/login')->assertRedirect('/auth/login');
+        $this->get('/store/register')->assertRedirect('/auth/register');
+    }
+
+    public function testDraftChangesDoNotGoLiveUntilPublishedAndThemesSwitchCleanly(): void
+    {
+        if (!defined('LARAVEL_START')) {
+            define('LARAVEL_START', microtime(true));
+        }
+
+        $admin = User::factory()->create(['root_admin' => true]);
+        $customer = User::factory()->create(['root_admin' => false]);
+
+        // Non-admin cannot access Website Studio
+        $this->actingAs($customer)->get(route('admin.website.index'))->assertForbidden();
+
+        $home = WebsitePage::query()->where('is_homepage', true)->firstOrFail();
+        $hero = WebsiteSection::query()->where('page_id', $home->id)->where('type', 'hero')->firstOrFail();
+
+        // Save draft change
+        $this->actingAs($admin)->patchJson(route('admin.website.sections.save', $hero->id), [
+            'config' => array_merge($hero->draft_config, ['title' => 'Draft Hero Title']),
+        ])->assertOk();
+
+        // Public storefront still shows published title, while preview shows draft title
+        $this->get('/store')->assertOk()->assertDontSee('Draft Hero Title');
+        $this->actingAs($admin)->get(route('admin.website.preview', $home->id))
+            ->assertOk()
+            ->assertSee('Draft Hero Title');
+
+        // Publish makes draft live
+        $this->actingAs($admin)->postJson(route('admin.website.pages.publish', $home->id))->assertOk();
+        $this->get('/store')->assertOk()->assertSee('Draft Hero Title');
+
+        // Switch theme to Nebula
+        $this->actingAs($admin)->post(route('admin.website.themes.activate', 'nebula'))->assertRedirect();
+        $this->get('/store')->assertOk()->assertSee('#3B82F6');
+    }
+}

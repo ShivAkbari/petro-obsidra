@@ -247,3 +247,32 @@ Route::group(['prefix' => 'plans'], function () {
     Route::delete('/view/{plan:id}', [Admin\PlansController::class, 'destroy'])->name('admin.plans.delete');
     Route::post('/categories', [Admin\PlansController::class, 'storeCategory'])->name('admin.plans.categories.store');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Website Management & Studio Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /admin/website
+|
+*/
+Route::group(['prefix' => 'website'], function () {
+    Route::get('/', [Admin\WebsiteStudioController::class, 'index'])->name('admin.website.index');
+    Route::get('/themes', [Admin\WebsiteStudioController::class, 'themes'])->name('admin.website.themes');
+    Route::post('/themes/{key}/activate', [Admin\WebsiteStudioController::class, 'activateTheme'])->name('admin.website.themes.activate');
+    Route::patch('/themes/{theme:id}', [Admin\WebsiteStudioController::class, 'updateTheme'])->name('admin.website.themes.update');
+
+    Route::post('/pages', [Admin\WebsiteStudioController::class, 'storePage'])->name('admin.website.pages.store');
+    Route::patch('/pages/{page:id}', [Admin\WebsiteStudioController::class, 'updatePage'])->name('admin.website.pages.update');
+    Route::delete('/pages/{page:id}', [Admin\WebsiteStudioController::class, 'deletePage'])->name('admin.website.pages.delete');
+    Route::post('/plans/{planId}/display', [Admin\WebsiteStudioController::class, 'updatePlanDisplay'])->name('admin.website.plans.display');
+
+    Route::get('/editor', [Admin\WebsiteStudioController::class, 'editor'])->name('admin.website.editor');
+    Route::get('/preview/{page:id}', [Admin\WebsiteStudioController::class, 'preview'])->name('admin.website.preview');
+
+    Route::post('/pages/{page:id}/sections', [Admin\WebsiteStudioController::class, 'addSection'])->name('admin.website.sections.add');
+    Route::post('/pages/{page:id}/reorder', [Admin\WebsiteStudioController::class, 'reorderSections'])->name('admin.website.sections.reorder');
+    Route::post('/pages/{page:id}/publish', [Admin\WebsiteStudioController::class, 'publishPage'])->name('admin.website.pages.publish');
+    Route::patch('/sections/{section:id}', [Admin\WebsiteStudioController::class, 'saveSectionDraft'])->name('admin.website.sections.save');
+    Route::delete('/sections/{section:id}', [Admin\WebsiteStudioController::class, 'deleteSection'])->name('admin.website.sections.delete');
+});

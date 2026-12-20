@@ -35,6 +35,10 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('database', Database::class);
 
         $this->routes(function () {
+            if (file_exists(base_path('routes/website.php'))) {
+                Route::group([], base_path('routes/website.php'));
+            }
+
             Route::middleware('web')->group(function () {
                 Route::middleware(['auth.session', RequireTwoFactorAuthentication::class])
                     ->group(base_path('routes/base.php'));

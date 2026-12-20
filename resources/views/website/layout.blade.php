@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $page->seo_title ?: $page->title }} | {{ $theme->branding['brand_name'] ?? 'OBSIDRA' }}</title>
+    @if(!empty($page->seo_description))
+        <meta name="description" content="{{ $page->seo_description }}">
+    @endif
+    <link rel="icon" href="{{ $theme->branding['favicon_url'] ?? '/favicons/favicon.ico' }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @php
+        $t = $theme->design_tokens ?? [];
+        $h = $theme->header_config ?? [];
+        $f = $theme->footer_config ?? [];
+        $b = $theme->branding ?? [];
+    @endphp
+    <style>
+        :root {
+            --bg-primary: {{ $t['bg_primary'] ?? '#030305' }};
+            --bg-secondary: {{ $t['bg_secondary'] ?? '#08080D' }};
+            --bg-card: {{ $t['bg_card'] ?? '#0B0B12' }};
+            --border-color: {{ $t['border_color'] ?? '#242333' }};
+            --text-primary: {{ $t['text_primary'] ?? '#F5F3FA' }};
+            --text-muted: {{ $t['text_muted'] ?? '#92909F' }};
+            --accent-primary: {{ $t['accent_primary'] ?? '#7950D8' }};
+            --accent-highlight: {{ $t['accent_highlight'] ?? '#A879FF' }};
+            --btn-radius: {{ $t['button_radius'] ?? '10px' }};
+            --font-family: {{ $t['font_family'] ?? 'Inter, system-ui, sans-serif' }};
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; text-decoration: none; }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .site-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            {{ !empty($h['sticky']) ? 'position: sticky; top: 0; z-index: 40;' : '' }}
+        }
+        .header-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 68px; gap: 20px;
+        }
+        .brand {
+            display: inline-flex; align-items: center; gap: 10px;
+            font-weight: 700; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase;
+        }
+        .brand-dot {
+            width: 10px; height: 10px; border-radius: 999px;
+            background: var(--accent-highlight);
+            box-shadow: 0 0 12px var(--accent-highlight);
+        }
+        .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--text-muted); }
+        .nav-links a:hover { color: var(--text-primary); }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .btn-outline {
+            padding: 8px 16px; border-radius: var(--btn-radius);
+            border: 1px solid var(--border-color); background: var(--bg-card);
+            font-size: 13px; font-weight: 500; color: var(--text-primary);
+        }
+        .btn-outline:hover { border-color: var(--accent-highlight); }
+        .btn-primary {
+            padding: 9px 18px; border-radius: var(--btn-radius);
+            background: var(--accent-primary); color: #FFFFFF;
+            font-size: 13px; font-weight: 600; border: none; cursor: pointer;
+            box-shadow: 0 0 20px rgba(121, 80, 216, 0.28);
+        }
+        .btn-primary:hover { background: var(--accent-highlight); }
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 28px;
+        }
+        .card:hover { border-color: var(--accent-primary); }
+        .eyebrow {
+            font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+            text-transform: uppercase; color: var(--accent-highlight);
+        }
+        .site-footer {
+            background: var(--bg-secondary); border-top: 1px solid var(--border-color);
+            padding: 48px 0; margin-top: 40px; color: var(--text-muted); font-size: 13px;
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    @if(!empty($isPreview))
+        <div style="background: var(--accent-primary); color: #fff; text-align: center; padding: 6px 12px; font-size: 12px; font-weight: 600;">
+            DRAFT PREVIEW MODE — Theme: {{ $theme->name }}
+        </div>
+    @endif
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a href="{{ url('/store') }}" class="brand">
+                @if(!empty($b['logo_url']))
+                    <img src="{{ $b['logo_url'] }}" alt="{{ $b['brand_name'] ?? 'OBSIDRA' }}" style="height: 28px;">
+                @else
+                    <span class="brand-dot"></span>
+                @endif
+                <span>{{ $b['brand_name'] ?? 'OBSIDRA' }}</span>
+            </a>
+
+            <nav class="nav-links">
+                @foreach(($h['links'] ?? []) as $link)
+                    <a href="{{ $link['url'] ?? '#' }}">{{ $link['label'] ?? 'Link' }}</a>
+                @endforeach
+            </nav>
+
+            <div class="header-actions">
+                @if(!empty($isAuthenticated))
+                    <a href="{{ ($panelUrl ?: '') . '/' }}" class="btn-outline">Dashboard</a>
+                    @if(!empty($user) && $user->root_admin)
+                        <a href="{{ ($panelUrl ?: '') . '/admin' }}" class="btn-primary">Admin</a>
+                    @endif
+                @else
+                    @if(!empty($h['show_login']))
+                        <a href="{{ ($panelUrl ?: '') . '/auth/login' }}" class="btn-outline">{{ $h['login_label'] ?? 'Sign In' }}</a>
+                    @endif
+                    @if(!empty($h['show_register']))
+                        <a href="{{ ($panelUrl ?: '') . '/auth/register' }}" class="btn-primary">{{ $h['register_label'] ?? 'Get Started' }}</a>
+                    @endif
+                @endif
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @yield('content')
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px;">
+            <div>
+                <div class="brand" style="margin-bottom:8px;">
+                    <span class="brand-dot"></span>
+                    <span>{{ $b['brand_name'] ?? 'OBSIDRA' }}</span>
+                </div>
+                <div>{{ $f['tagline'] ?? 'Host. Manage. Scale.' }}</div>
+                <div style="margin-top:8px;">&copy; {{ date('Y') }} {{ $f['copyright'] ?? 'OBSIDRA.' }}</div>
+            </div>
+            <div style="display:flex; gap:40px; flex-wrap:wrap;">
+                @foreach(($f['columns'] ?? []) as $col)
+                    <div>
+                        <div style="font-weight:600; color:var(--text-primary); margin-bottom:10px;">{{ $col['title'] ?? '' }}</div>
+                        @foreach(($col['links'] ?? []) as $link)
+                            <div style="margin-bottom:6px;"><a href="{{ $link['url'] ?? '#' }}">{{ $link['label'] ?? '' }}</a></div>
+                        @endforeach
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

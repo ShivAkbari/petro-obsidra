@@ -79,6 +79,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Unified Website & Storefront Routing
+    |--------------------------------------------------------------------------
+    */
+    'website' => [
+        'website_domain' => env('OBSIDRA_WEBSITE_DOMAIN', ''),
+        'panel_domain' => env('OBSIDRA_PANEL_DOMAIN', ''),
+        'panel_url' => env('OBSIDRA_PANEL_URL', ''),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | External Provider Integrations (Credential-Gated)
     |--------------------------------------------------------------------------
     */
