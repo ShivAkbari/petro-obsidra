@@ -32,6 +32,7 @@ module.exports = {
                     900: '#14532d',
                 },
                 primary: colors.emerald,
+                emerald: colors.emerald,
                 gray: gray,
                 neutral: gray,
                 cyan: colors.emerald,

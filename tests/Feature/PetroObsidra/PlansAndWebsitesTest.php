@@ -2,18 +2,17 @@
 
 namespace Pterodactyl\Tests\Feature\PetroObsidra;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use PetroObsidra\Modules\Plans\Services\CustomerServiceManager;
 use Pterodactyl\Models\PetroObsidra\CustomerService;
 use Pterodactyl\Models\PetroObsidra\PlanCategory;
 use Pterodactyl\Models\PetroObsidra\PlanPurchase;
 use Pterodactyl\Models\PetroObsidra\ServicePlan;
 use Pterodactyl\Models\User;
-use Pterodactyl\Tests\TestCase;
+use Pterodactyl\Tests\Integration\IntegrationTestCase;
 
-class PlansAndWebsitesTest extends TestCase
+class PlansAndWebsitesTest extends IntegrationTestCase
 {
-    use RefreshDatabase;
 
     public function testAdminCanCreateEditDeactivateAndProtectUsedPlan(): void
     {
@@ -115,16 +114,17 @@ class PlansAndWebsitesTest extends TestCase
         ]);
 
         // 4 & 5. Customer sees public plan, cannot see or purchase private plan
-        $listRes = $this->actingAs($customerA)->getJson('/api/client/plans')->assertOk();
+        Sanctum::actingAs($customerA, ['*']);
+        $listRes = $this->getJson('/api/client/plans')->assertOk();
         $slugs = collect($listRes->json('plans'))->pluck('slug')->all();
         $this->assertContains('public-starter', $slugs);
         $this->assertNotContains('private-vip', $slugs);
 
-        $this->actingAs($customerA)->getJson('/api/client/plans/private-vip')->assertNotFound();
-        $this->actingAs($customerA)->postJson('/api/client/plans/private-vip/purchase')->assertNotFound();
+        $this->getJson('/api/client/plans/private-vip')->assertNotFound();
+        $this->postJson('/api/client/plans/private-vip/purchase')->assertNotFound();
 
         // 6, 7 & 10. Customer activates public plan; tampered price/resources in request are ignored
-        $purchaseRes = $this->actingAs($customerA)->postJson('/api/client/plans/public-starter/purchase', [
+        $purchaseRes = $this->postJson('/api/client/plans/public-starter/purchase', [
             'idempotency_key' => 'test-idem-1',
             'price_minor' => 0,
             'cpu_limit' => 99999,
@@ -137,13 +137,14 @@ class PlansAndWebsitesTest extends TestCase
         $this->assertSame(PlanPurchase::METHOD_MANUAL_TEST_ACTIVATION, $purchase->payment_method);
 
         // 8. My Plans displays the activated service
-        $myPlans = $this->actingAs($customerA)->getJson('/api/client/my-plans')->assertOk();
+        $myPlans = $this->getJson('/api/client/my-plans')->assertOk();
         $this->assertCount(1, $myPlans->json('services'));
         $this->assertSame($serviceUuid, $myPlans->json('services.0.service_uuid'));
 
         // 11. Customer B cannot access Customer A's service
-        $this->actingAs($customerB)->getJson("/api/client/my-plans/{$serviceUuid}")->assertNotFound();
-        $myPlansB = $this->actingAs($customerB)->getJson('/api/client/my-plans')->assertOk();
+        Sanctum::actingAs($customerB, ['*']);
+        $this->getJson("/api/client/my-plans/{$serviceUuid}")->assertNotFound();
+        $myPlansB = $this->getJson('/api/client/my-plans')->assertOk();
         $this->assertCount(0, $myPlansB->json('services'));
 
         // 9. Expiration sync marks past-due service as expired
