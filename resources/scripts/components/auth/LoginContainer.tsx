@@ -74,7 +74,7 @@ const LoginContainer = ({ history }: RouteComponentProps) => {
             })}
         >
             {({ isSubmitting, setSubmitting, submitForm }) => (
-                <LoginFormContainer title={'Sign in to Continue'} css={tw`w-full flex`}>
+                <LoginFormContainer title={'Sign in to Continue'} css={tw`w-full block`}>
                     <Field type={'text'} label={'Username or Email'} name={'username'} disabled={isSubmitting} />
                     <div css={tw`mt-5`}>
                         <Field type={'password'} label={'Password'} name={'password'} disabled={isSubmitting} />
@@ -105,12 +105,18 @@ const LoginContainer = ({ history }: RouteComponentProps) => {
                             }}
                         />
                     )}
-                    <div css={tw`mt-6 text-center`}>
+                    <div css={tw`mt-6 flex items-center justify-between text-xs`}>
                         <Link
                             to={'/auth/password'}
-                            css={tw`text-xs text-neutral-500 tracking-wide no-underline uppercase hover:text-neutral-600`}
+                            css={tw`text-neutral-300 no-underline hover:text-violet-400 transition-colors`}
                         >
                             Forgot password?
+                        </Link>
+                        <Link
+                            to={'/auth/register'}
+                            css={tw`text-violet-400 font-medium no-underline hover:text-violet-300 transition-colors`}
+                        >
+                            Create an account
                         </Link>
                     </div>
                 </LoginFormContainer>
