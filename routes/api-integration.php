@@ -5,7 +5,7 @@ use PetroObsidra\Modules\Api\Controllers\IntegrationApiController;
 use PetroObsidra\Modules\Api\Middleware\VerifyIntegrationSignature;
 
 Route::prefix('/api/integration/v1')
-    ->middleware(['api', VerifyIntegrationSignature::class])
+    ->middleware(['throttle:api.application', VerifyIntegrationSignature::class])
     ->group(function () {
         Route::get('/health', [IntegrationApiController::class, 'health']);
 

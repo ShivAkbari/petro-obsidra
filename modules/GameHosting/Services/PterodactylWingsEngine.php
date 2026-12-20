@@ -8,13 +8,13 @@ use Pterodactyl\Models\Node;
 use Pterodactyl\Models\PetroObsidra\InfrastructureProvider;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Repositories\Wings\DaemonPowerRepository;
-use Pterodactyl\Repositories\Wings\DaemonRepository;
+use Pterodactyl\Repositories\Wings\DaemonConfigurationRepository;
 use Throwable;
 
 class PterodactylWingsEngine implements InfrastructureProviderInterface, GameHostingEngineInterface
 {
     public function __construct(
-        private DaemonRepository $daemonRepository,
+        private DaemonConfigurationRepository $daemonRepository,
         private DaemonPowerRepository $powerRepository
     ) {
     }
