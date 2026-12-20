@@ -237,7 +237,7 @@ export default () => {
                                 <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-neutral-300`}>
                                     Recent Orders &amp; Plans
                                 </h2>
-                                <Link to={'/my-plans'} css={tw`text-xs text-slate-400 hover:text-neutral-200`}>
+                                <Link to={'/my-plans'} css={tw`text-xs text-neutral-400 hover:text-neutral-200`}>
                                     All &rarr;
                                 </Link>
                             </div>
