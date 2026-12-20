@@ -14,7 +14,7 @@ const isAlarmState = (current: number, limit: number): boolean => limit > 0 && c
 
 const Icon = memo(
     styled(FontAwesomeIcon)<{ $alarm: boolean }>`
-        ${(props) => (props.$alarm ? tw`text-red-400` : tw`text-slate-400`)};
+        ${(props) => (props.$alarm ? tw`text-red-400` : tw`text-neutral-400`)};
     `,
     isEqual
 );
@@ -111,7 +111,7 @@ export default ({ server, className }: { server: Server; className?: string }) =
                 </div>
                 <div css={tw`min-w-0`}>
                     <div css={tw`flex items-center gap-2`}>
-                        <p css={tw`text-base font-semibold text-slate-100 truncate`}>{server.name}</p>
+                        <p css={tw`text-base font-semibold text-gray-100 truncate`}>{server.name}</p>
                         <span
                             css={tw`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium`}
                             style={{
@@ -135,7 +135,7 @@ export default ({ server, className }: { server: Server; className?: string }) =
 
             <div css={tw`hidden lg:flex lg:col-span-3 items-center`}>
                 <div
-                    css={tw`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-slate-300`}
+                    css={tw`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-neutral-300`}
                     style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
                 >
                     <FontAwesomeIcon icon={faEthernet} css={tw`text-neutral-500`} />
@@ -171,21 +171,21 @@ export default ({ server, className }: { server: Server; className?: string }) =
                 ) : (
                     <>
                         <div css={tw`text-right`}>
-                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-slate-200 font-mono`}>
+                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-neutral-200 font-mono`}>
                                 <Icon icon={faMicrochip} $alarm={alarms.cpu} />
                                 <span>{stats.cpuUsagePercent.toFixed(1)}%</span>
                             </div>
                             <p css={tw`text-[11px] text-neutral-500 mt-0.5`}>of {cpuLimit}</p>
                         </div>
                         <div css={tw`text-right`}>
-                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-slate-200 font-mono`}>
+                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-neutral-200 font-mono`}>
                                 <Icon icon={faMemory} $alarm={alarms.memory} />
                                 <span>{bytesToString(stats.memoryUsageInBytes)}</span>
                             </div>
                             <p css={tw`text-[11px] text-neutral-500 mt-0.5`}>of {memoryLimit}</p>
                         </div>
                         <div css={tw`text-right`}>
-                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-slate-200 font-mono`}>
+                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-neutral-200 font-mono`}>
                                 <Icon icon={faHdd} $alarm={alarms.disk} />
                                 <span>{bytesToString(stats.diskUsageInBytes)}</span>
                             </div>

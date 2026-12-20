@@ -76,7 +76,7 @@ export default () => {
                     <div>
                         <div css={tw`flex items-center gap-2 mb-2`}>
                             <span
-                                css={tw`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono text-slate-300`}
+                                css={tw`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono text-neutral-300`}
                                 style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
                             >
                                 <span css={tw`w-1.5 h-1.5 rounded-full`} style={{ backgroundColor: '#42D6A0' }} />
@@ -91,7 +91,7 @@ export default () => {
                                 </span>
                             )}
                         </div>
-                        <h1 css={tw`text-2xl font-bold text-slate-100 tracking-tight`}>
+                        <h1 css={tw`text-2xl font-bold text-gray-100 tracking-tight`}>
                             Welcome back, {user.username}
                         </h1>
                         <p css={tw`text-sm text-neutral-400 mt-1`}>
@@ -101,21 +101,21 @@ export default () => {
                     <div css={tw`flex flex-wrap gap-2.5`}>
                         <Link
                             to={'/plans'}
-                            css={tw`px-4 py-2 rounded-full text-xs font-semibold text-slate-950 transition-opacity hover:opacity-90`}
+                            css={tw`px-4 py-2 rounded-full text-xs font-semibold text-black transition-opacity hover:opacity-90`}
                             style={{ backgroundColor: '#BCC8DA' }}
                         >
                             + Deploy Plan
                         </Link>
                         <Link
                             to={'/my-plans'}
-                            css={tw`px-4 py-2 rounded-full text-xs font-medium text-slate-200`}
+                            css={tw`px-4 py-2 rounded-full text-xs font-medium text-neutral-200`}
                             style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
                         >
                             My Plans &amp; Billing
                         </Link>
                         <Link
                             to={'/account/api'}
-                            css={tw`px-4 py-2 rounded-full text-xs font-medium text-slate-200`}
+                            css={tw`px-4 py-2 rounded-full text-xs font-medium text-neutral-200`}
                             style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
                         >
                             API Credentials
@@ -127,7 +127,7 @@ export default () => {
                 <div css={tw`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6`}>
                     <ObsidraCard css={tw`p-5`}>
                         <p css={tw`text-[11px] uppercase tracking-wider text-neutral-400`}>Active Servers</p>
-                        <p css={tw`text-2xl font-bold text-slate-100 mt-1.5 font-mono`}>{summary.serverCount}</p>
+                        <p css={tw`text-2xl font-bold text-gray-100 mt-1.5 font-mono`}>{summary.serverCount}</p>
                         <p css={tw`text-xs text-neutral-500 mt-1`}>Connected via Wings</p>
                     </ObsidraCard>
                     <ObsidraCard css={tw`p-5`}>
@@ -139,12 +139,12 @@ export default () => {
                     </ObsidraCard>
                     <ObsidraCard css={tw`p-5`}>
                         <p css={tw`text-[11px] uppercase tracking-wider text-neutral-400`}>Allocated RAM</p>
-                        <p css={tw`text-2xl font-bold text-slate-100 mt-1.5 font-mono`}>{summary.ramAllocated}</p>
+                        <p css={tw`text-2xl font-bold text-gray-100 mt-1.5 font-mono`}>{summary.ramAllocated}</p>
                         <p css={tw`text-xs text-neutral-500 mt-1`}>Across listed instances</p>
                     </ObsidraCard>
                     <ObsidraCard css={tw`p-5`}>
                         <p css={tw`text-[11px] uppercase tracking-wider text-neutral-400`}>Allocated Storage</p>
-                        <p css={tw`text-2xl font-bold text-slate-100 mt-1.5 font-mono`}>{summary.diskAllocated}</p>
+                        <p css={tw`text-2xl font-bold text-gray-100 mt-1.5 font-mono`}>{summary.diskAllocated}</p>
                         <p css={tw`text-xs text-neutral-500 mt-1`}>NVMe block capacity</p>
                     </ObsidraCard>
                 </div>
@@ -168,7 +168,7 @@ export default () => {
                 <div css={tw`grid grid-cols-1 xl:grid-cols-12 gap-6`}>
                     <div css={tw`xl:col-span-8`}>
                         <div css={tw`flex items-center justify-between mb-3`}>
-                            <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-slate-300`}>
+                            <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-neutral-300`}>
                                 Your Infrastructure
                             </h2>
                             {user.rootAdmin && (
@@ -205,7 +205,7 @@ export default () => {
                                             css={tw`rounded-2xl p-10 text-center`}
                                             style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
                                         >
-                                            <p css={tw`text-sm text-slate-200 font-medium`}>
+                                            <p css={tw`text-sm text-neutral-200 font-medium`}>
                                                 {showOnlyAdmin
                                                     ? 'There are no other servers to display.'
                                                     : 'No servers are provisioned on your account yet.'}
@@ -215,7 +215,7 @@ export default () => {
                                             </p>
                                             <Link
                                                 to={'/plans'}
-                                                css={tw`inline-block px-4 py-2 rounded-full text-xs font-semibold text-slate-950`}
+                                                css={tw`inline-block px-4 py-2 rounded-full text-xs font-semibold text-black`}
                                                 style={{ backgroundColor: '#BCC8DA' }}
                                             >
                                                 Browse Plans
@@ -234,10 +234,10 @@ export default () => {
                             style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
                         >
                             <div css={tw`flex items-center justify-between mb-4`}>
-                                <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-slate-300`}>
+                                <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-neutral-300`}>
                                     Recent Orders &amp; Plans
                                 </h2>
-                                <Link to={'/my-plans'} css={tw`text-xs text-slate-400 hover:text-slate-200`}>
+                                <Link to={'/my-plans'} css={tw`text-xs text-slate-400 hover:text-neutral-200`}>
                                     All &rarr;
                                 </Link>
                             </div>
@@ -257,7 +257,7 @@ export default () => {
                                             style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
                                         >
                                             <div css={tw`min-w-0`}>
-                                                <p css={tw`text-xs font-semibold text-slate-200 truncate`}>{svc.plan_name}</p>
+                                                <p css={tw`text-xs font-semibold text-neutral-200 truncate`}>{svc.plan_name}</p>
                                                 <p css={tw`text-[11px] text-neutral-500 font-mono`}>
                                                     {svc.billing_cycle} &middot; {svc.purchase?.payment_method || 'direct'}
                                                 </p>
@@ -283,13 +283,13 @@ export default () => {
                             css={tw`rounded-2xl p-5`}
                             style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
                         >
-                            <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3`}>
+                            <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-neutral-300 mb-3`}>
                                 Account Overview
                             </h2>
                             <div css={tw`space-y-2 text-xs`}>
                                 <div css={tw`flex justify-between`}>
                                     <span css={tw`text-neutral-500`}>Email</span>
-                                    <span css={tw`text-slate-200 font-mono`}>{user.email}</span>
+                                    <span css={tw`text-neutral-200 font-mono`}>{user.email}</span>
                                 </div>
                                 <div css={tw`flex justify-between`}>
                                     <span css={tw`text-neutral-500`}>2FA Protection</span>
