@@ -6,44 +6,43 @@ import { Server } from '@/api/server/getServer';
 import getServerResourceUsage, { ServerPowerState, ServerStats } from '@/api/server/getServerResourceUsage';
 import { bytesToString, ip, mbToBytes } from '@/lib/formatters';
 import tw from 'twin.macro';
-import GreyRowBox from '@/components/elements/GreyRowBox';
 import Spinner from '@/components/elements/Spinner';
 import styled from 'styled-components/macro';
 import isEqual from 'react-fast-compare';
 
-// Determines if the current value is in an alarm threshold so we can show it in red rather
-// than the more faded default style.
 const isAlarmState = (current: number, limit: number): boolean => limit > 0 && current / (limit * 1024 * 1024) >= 0.9;
 
 const Icon = memo(
     styled(FontAwesomeIcon)<{ $alarm: boolean }>`
-        ${(props) => (props.$alarm ? tw`text-red-400` : tw`text-neutral-500`)};
+        ${(props) => (props.$alarm ? tw`text-red-400` : tw`text-slate-400`)};
     `,
     isEqual
 );
 
-const IconDescription = styled.p<{ $alarm: boolean }>`
-    ${tw`text-sm ml-2`};
-    ${(props) => (props.$alarm ? tw`text-white` : tw`text-neutral-400`)};
-`;
+const ServerCardLink = styled(Link)<{ $status: ServerPowerState | undefined }>`
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: center;
+    padding: 1.15rem 1.35rem;
+    background-color: #161616;
+    border: 1px solid #262626;
+    border-radius: 18px;
+    transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+    position: relative;
+    text-decoration: none;
 
-const StatusIndicatorBox = styled(GreyRowBox)<{ $status: ServerPowerState | undefined }>`
-    ${tw`grid grid-cols-12 gap-4 relative`};
-
-    & .status-bar {
-        ${tw`w-2 bg-red-500 absolute right-0 z-20 rounded-full m-1 opacity-50 transition-all duration-150`};
-        height: calc(100% - 0.5rem);
-
-        ${({ $status }) =>
-            !$status || $status === 'offline'
-                ? tw`bg-red-500`
-                : $status === 'running'
-                ? tw`bg-green-500`
-                : tw`bg-yellow-500`};
+    &:hover {
+        border-color: #bcc8da;
+        background-color: #1a1b1e;
+        transform: translateY(-1px);
     }
 
-    &:hover .status-bar {
-        ${tw`opacity-75`};
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+        &:hover {
+            transform: none;
+        }
     }
 `;
 
@@ -64,8 +63,6 @@ export default ({ server, className }: { server: Server; className?: string }) =
     }, [stats?.isSuspended, server.status]);
 
     useEffect(() => {
-        // Don't waste a HTTP request if there is nothing important to show to the user because
-        // the server is suspended.
         if (isSuspended) return;
 
         getStats().then(() => {
@@ -86,25 +83,63 @@ export default ({ server, className }: { server: Server; className?: string }) =
 
     const diskLimit = server.limits.disk !== 0 ? bytesToString(mbToBytes(server.limits.disk)) : 'Unlimited';
     const memoryLimit = server.limits.memory !== 0 ? bytesToString(mbToBytes(server.limits.memory)) : 'Unlimited';
-    const cpuLimit = server.limits.cpu !== 0 ? server.limits.cpu + ' %' : 'Unlimited';
+    const cpuLimit = server.limits.cpu !== 0 ? `${server.limits.cpu}%` : 'Unlimited';
+
+    const statusColor =
+        isSuspended
+            ? '#EF4444'
+            : stats?.status === 'running'
+            ? '#42D6A0'
+            : stats?.status === 'starting' || stats?.status === 'stopping'
+            ? '#E9B96E'
+            : '#71767D';
+
+    const statusLabel = isSuspended
+        ? 'Suspended'
+        : stats?.status
+        ? stats.status.charAt(0).toUpperCase() + stats.status.slice(1)
+        : 'Checking';
 
     return (
-        <StatusIndicatorBox as={Link} to={`/server/${server.id}`} className={className} $status={stats?.status}>
-            <div css={tw`flex items-center col-span-12 sm:col-span-5 lg:col-span-6`}>
-                <div className={'icon mr-4'}>
-                    <FontAwesomeIcon icon={faServer} />
+        <ServerCardLink to={`/server/${server.id}`} className={className} $status={stats?.status}>
+            <div css={tw`flex items-center col-span-12 sm:col-span-5 lg:col-span-5 min-w-0`}>
+                <div
+                    css={tw`w-10 h-10 rounded-xl flex items-center justify-center mr-3.5 flex-shrink-0`}
+                    style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                >
+                    <FontAwesomeIcon icon={faServer} style={{ color: '#BCC8DA' }} />
                 </div>
-                <div>
-                    <p css={tw`text-lg break-words`}>{server.name}</p>
+                <div css={tw`min-w-0`}>
+                    <div css={tw`flex items-center gap-2`}>
+                        <p css={tw`text-base font-semibold text-slate-100 truncate`}>{server.name}</p>
+                        <span
+                            css={tw`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium`}
+                            style={{
+                                backgroundColor: '#0E0F0F',
+                                border: '1px solid #262626',
+                                color: statusColor,
+                            }}
+                        >
+                            <span
+                                css={tw`w-1.5 h-1.5 rounded-full`}
+                                style={{ backgroundColor: statusColor }}
+                            />
+                            {statusLabel}
+                        </span>
+                    </div>
                     {!!server.description && (
-                        <p css={tw`text-sm text-neutral-300 break-words line-clamp-2`}>{server.description}</p>
+                        <p css={tw`text-xs text-neutral-400 truncate mt-0.5`}>{server.description}</p>
                     )}
                 </div>
             </div>
-            <div css={tw`flex-1 ml-4 lg:block lg:col-span-2 hidden`}>
-                <div css={tw`flex justify-center`}>
+
+            <div css={tw`hidden lg:flex lg:col-span-3 items-center`}>
+                <div
+                    css={tw`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-slate-300`}
+                    style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                >
                     <FontAwesomeIcon icon={faEthernet} css={tw`text-neutral-500`} />
-                    <p css={tw`text-sm text-neutral-400 ml-2`}>
+                    <span>
                         {server.allocations
                             .filter((alloc) => alloc.isDefault)
                             .map((allocation) => (
@@ -112,65 +147,53 @@ export default ({ server, className }: { server: Server; className?: string }) =
                                     {allocation.alias || ip(allocation.ip)}:{allocation.port}
                                 </React.Fragment>
                             ))}
-                    </p>
+                    </span>
                 </div>
             </div>
-            <div css={tw`hidden col-span-7 lg:col-span-4 sm:flex items-baseline justify-center`}>
+
+            <div css={tw`hidden col-span-7 lg:col-span-4 sm:flex items-center justify-end gap-5`}>
                 {!stats || isSuspended ? (
                     isSuspended ? (
-                        <div css={tw`flex-1 text-center`}>
-                            <span css={tw`bg-red-500 rounded px-2 py-1 text-red-100 text-xs`}>
-                                {server.status === 'suspended' ? 'Suspended' : 'Connection Error'}
-                            </span>
-                        </div>
+                        <span css={tw`bg-red-500/20 border border-red-500/40 rounded-full px-3 py-1 text-red-300 text-xs`}>
+                            {server.status === 'suspended' ? 'Suspended' : 'Connection Error'}
+                        </span>
                     ) : server.isTransferring || server.status ? (
-                        <div css={tw`flex-1 text-center`}>
-                            <span css={tw`bg-neutral-500 rounded px-2 py-1 text-neutral-100 text-xs`}>
-                                {server.isTransferring
-                                    ? 'Transferring'
-                                    : server.status === 'installing'
-                                    ? 'Installing'
-                                    : server.status === 'restoring_backup'
-                                    ? 'Restoring Backup'
-                                    : 'Unavailable'}
-                            </span>
-                        </div>
+                        <span css={tw`bg-neutral-800 rounded-full px-3 py-1 text-neutral-300 text-xs`}>
+                            {server.isTransferring
+                                ? 'Transferring'
+                                : server.status === 'installing'
+                                ? 'Installing'
+                                : 'Restoring'}
+                        </span>
                     ) : (
                         <Spinner size={'small'} />
                     )
                 ) : (
-                    <React.Fragment>
-                        <div css={tw`flex-1 ml-4 sm:block hidden`}>
-                            <div css={tw`flex justify-center`}>
+                    <>
+                        <div css={tw`text-right`}>
+                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-slate-200 font-mono`}>
                                 <Icon icon={faMicrochip} $alarm={alarms.cpu} />
-                                <IconDescription $alarm={alarms.cpu}>
-                                    {stats.cpuUsagePercent.toFixed(2)} %
-                                </IconDescription>
+                                <span>{stats.cpuUsagePercent.toFixed(1)}%</span>
                             </div>
-                            <p css={tw`text-xs text-neutral-600 text-center mt-1`}>of {cpuLimit}</p>
+                            <p css={tw`text-[11px] text-neutral-500 mt-0.5`}>of {cpuLimit}</p>
                         </div>
-                        <div css={tw`flex-1 ml-4 sm:block hidden`}>
-                            <div css={tw`flex justify-center`}>
+                        <div css={tw`text-right`}>
+                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-slate-200 font-mono`}>
                                 <Icon icon={faMemory} $alarm={alarms.memory} />
-                                <IconDescription $alarm={alarms.memory}>
-                                    {bytesToString(stats.memoryUsageInBytes)}
-                                </IconDescription>
+                                <span>{bytesToString(stats.memoryUsageInBytes)}</span>
                             </div>
-                            <p css={tw`text-xs text-neutral-600 text-center mt-1`}>of {memoryLimit}</p>
+                            <p css={tw`text-[11px] text-neutral-500 mt-0.5`}>of {memoryLimit}</p>
                         </div>
-                        <div css={tw`flex-1 ml-4 sm:block hidden`}>
-                            <div css={tw`flex justify-center`}>
+                        <div css={tw`text-right`}>
+                            <div css={tw`flex items-center justify-end gap-1.5 text-xs text-slate-200 font-mono`}>
                                 <Icon icon={faHdd} $alarm={alarms.disk} />
-                                <IconDescription $alarm={alarms.disk}>
-                                    {bytesToString(stats.diskUsageInBytes)}
-                                </IconDescription>
+                                <span>{bytesToString(stats.diskUsageInBytes)}</span>
                             </div>
-                            <p css={tw`text-xs text-neutral-600 text-center mt-1`}>of {diskLimit}</p>
+                            <p css={tw`text-[11px] text-neutral-500 mt-0.5`}>of {diskLimit}</p>
                         </div>
-                    </React.Fragment>
+                    </>
                 )}
             </div>
-            <div className={'status-bar'} />
-        </StatusIndicatorBox>
+        </ServerCardLink>
     );
 };
