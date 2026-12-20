@@ -43,6 +43,20 @@ class WebsiteStudioTest extends IntegrationTestCase
     {
         $this->get('/store/login')->assertRedirect('/auth/login');
         $this->get('/store/register')->assertRedirect('/auth/register');
+
+        // Guest deploy redirects to login; authenticated deploy redirects to /plans?select=
+        $this->get('/store/deploy/starter-vps')->assertRedirect('/auth/login');
+
+        $customer = User::factory()->create(['root_admin' => false]);
+        $this->actingAs($customer)
+            ->get('/store/deploy/starter-vps')
+            ->assertRedirect('/plans?select=starter-vps');
+    }
+
+    public function testPaymentWebhooksRejectInvalidSignatures(): void
+    {
+        $this->postJson('/api/webhooks/razorpay', ['event' => 'payment.captured'])->assertStatus(401);
+        $this->postJson('/api/webhooks/cashfree', ['type' => 'PAYMENT_SUCCESS_WEBHOOK'])->assertStatus(401);
     }
 
     public function testDraftChangesDoNotGoLiveUntilPublishedAndThemesSwitchCleanly(): void

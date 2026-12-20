@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import Spinner from '@/components/elements/Spinner';
 import {
@@ -44,7 +44,9 @@ const IconCube = () => (
         <path
             strokeLinecap={'round'}
             strokeLinejoin={'round'}
-            d={'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'}
+            d={
+                'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'
+            }
         />
     </svg>
 );
@@ -73,6 +75,7 @@ const formatMb = (mb: number) => (mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : 
 const formatCycle = (cycle: string) => cycle.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default () => {
+    const location = useLocation();
     const [categories, setCategories] = useState<PlanCategory[]>([]);
     const [plans, setPlans] = useState<ServicePlan[]>([]);
     const [activeGateway, setActiveGateway] = useState<ActiveGateway | null>(null);
@@ -96,6 +99,14 @@ export default () => {
             setCategories(res.categories);
             setPlans(res.plans);
             setActiveGateway(res.active_gateway);
+
+            const selectSlug = new URLSearchParams(location.search).get('select');
+            if (selectSlug) {
+                const match = res.plans.find((p) => p.slug === selectSlug);
+                if (match) {
+                    setDetailPlan(match);
+                }
+            }
         } catch (err) {
             setError('Failed to load available plans. Please try again.');
         } finally {
@@ -202,9 +213,7 @@ export default () => {
                 idempotency_key: `web-${plan.slug}-${Date.now()}`,
             });
             if (res.service?.server?.uuid_short) {
-                setSuccessMessage(
-                    `${res.message} Server "${res.service.server.name}" has been created in your panel.`
-                );
+                setSuccessMessage(`${res.message} Server "${res.service.server.name}" has been created in your panel.`);
                 setProvisionedServerUrl(`/server/${res.service.server.uuid_short}`);
             } else {
                 setSuccessMessage(`${res.message} "${plan.name}" is now active in My Plans.`);
@@ -359,7 +368,9 @@ export default () => {
                             >
                                 <div>
                                     <div className={'flex items-center justify-between gap-2 mb-3'}>
-                                        <span className={'font-mono text-2xs uppercase tracking-widest text-neutral-300'}>
+                                        <span
+                                            className={'font-mono text-2xs uppercase tracking-widest text-neutral-300'}
+                                        >
                                             {plan.category?.name || 'Service'}
                                         </span>
                                         <span
@@ -380,7 +391,11 @@ export default () => {
                                         </p>
                                     )}
 
-                                    <div className={'mt-5 pb-5 border-b border-obsidian-border flex items-baseline gap-2'}>
+                                    <div
+                                        className={
+                                            'mt-5 pb-5 border-b border-obsidian-border flex items-baseline gap-2'
+                                        }
+                                    >
                                         <span className={'font-mono text-3xl font-medium text-neutral-100'}>
                                             {plan.formatted_price}
                                         </span>
@@ -447,7 +462,11 @@ export default () => {
                                                 />
                                             </div>
                                         </div>
-                                        <div className={'pt-2 grid grid-cols-2 gap-2 text-2xs text-neutral-300 font-mono'}>
+                                        <div
+                                            className={
+                                                'pt-2 grid grid-cols-2 gap-2 text-2xs text-neutral-300 font-mono'
+                                            }
+                                        >
                                             <span>BW: {formatMb(plan.resources.bandwidth_limit_mb)}</span>
                                             <span>Servers: {plan.resources.server_limit}</span>
                                             <span>DBs: {plan.resources.database_limit}</span>

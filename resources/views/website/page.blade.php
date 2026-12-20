@@ -110,7 +110,7 @@
                                         @endforeach
                                     </div>
                                 </div>
-                                <a href="{{ ($panelUrl ?: '') . '/plans' }}" class="btn-primary" style="text-align:center; display:block;">
+                                <a href="{{ route('store.deploy', ['slug' => $plan['slug']]) }}" class="btn-primary" style="text-align:center; display:block;">
                                     Deploy Now
                                 </a>
                             </div>

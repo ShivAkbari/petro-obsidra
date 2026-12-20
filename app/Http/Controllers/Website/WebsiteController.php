@@ -62,4 +62,18 @@ class WebsiteController extends Controller
 
         return redirect()->to(($panelUrl ?: '') . '/auth/register');
     }
+
+    public function deploy(string $slug): RedirectResponse
+    {
+        $panelUrl = rtrim((string) config('petro_obsidra.website.panel_url'), '/');
+        $target = ($panelUrl ?: '') . '/plans?select=' . urlencode($slug);
+
+        if (!Auth::check()) {
+            session()->put('url.intended', $target);
+
+            return redirect()->to(($panelUrl ?: '') . '/auth/login');
+        }
+
+        return redirect()->to($target);
+    }
 }
