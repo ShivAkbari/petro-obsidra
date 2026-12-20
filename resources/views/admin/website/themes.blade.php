@@ -127,6 +127,13 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Header Navigation Links (one per line: <code>Label | URL</code>)</label>
+                        @php
+                            $linksText = collect($h['links'] ?? [])->map(fn ($l) => ($l['label'] ?? '') . ' | ' . ($l['url'] ?? ''))->implode("\n");
+                        @endphp
+                        <textarea name="header_links_text" rows="4" class="form-control" placeholder="Home | /store&#10;Hosting Plans | #plans">{{ $linksText }}</textarea>
+                    </div>
                     <input type="hidden" name="footer_copyright" value="{{ $f['copyright'] ?? 'OBSIDRA Infrastructure Platform.' }}">
                 </div>
                 <div class="box-footer">

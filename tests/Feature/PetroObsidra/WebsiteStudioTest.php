@@ -59,6 +59,38 @@ class WebsiteStudioTest extends IntegrationTestCase
         $this->postJson('/api/webhooks/cashfree', ['type' => 'PAYMENT_SUCCESS_WEBHOOK'])->assertStatus(401);
     }
 
+    public function testOidcRedirectGracefullyFallsBackWhenDisabled(): void
+    {
+        config()->set('petro_obsidra.oidc.enabled', false);
+        $this->get('/auth/oidc/redirect')->assertRedirect('/auth/login');
+    }
+
+    public function testAdminCanUpdateThemeHeaderNavigationLinks(): void
+    {
+        $admin = User::factory()->create(['root_admin' => true]);
+        $home = WebsitePage::query()->where('is_homepage', true)->firstOrFail();
+        $theme = app(\PetroObsidra\Modules\Website\Services\WebsiteContentService::class)->getActiveTheme();
+
+        $this->actingAs($admin)->patch(route('admin.website.themes.update', $theme->id), [
+            'brand_name' => 'OBSIDRA',
+            'bg_primary' => '#030305',
+            'bg_secondary' => '#08080D',
+            'bg_card' => '#0B0B12',
+            'border_color' => '#242333',
+            'text_primary' => '#F5F3FA',
+            'text_muted' => '#92909F',
+            'accent_primary' => '#7950D8',
+            'accent_highlight' => '#A879FF',
+            'button_radius' => '10px',
+            'sticky' => 1,
+            'show_login' => 1,
+            'show_register' => 1,
+            'header_links_text' => "Home | /store\nCustom Docs | /store/docs",
+        ])->assertRedirect();
+
+        $this->get('/store')->assertOk()->assertSee('Custom Docs');
+    }
+
     public function testDraftChangesDoNotGoLiveUntilPublishedAndThemesSwitchCleanly(): void
     {
         if (!defined('LARAVEL_START')) {

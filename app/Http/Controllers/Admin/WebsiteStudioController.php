@@ -71,9 +71,27 @@ class WebsiteStudioController extends Controller
             'show_register' => 'sometimes|boolean',
             'login_label' => 'nullable|string|max:40',
             'register_label' => 'nullable|string|max:40',
+            'header_links_text' => 'nullable|string|max:3000',
             'footer_tagline' => 'nullable|string|max:150',
             'footer_copyright' => 'nullable|string|max:200',
         ]);
+
+        $links = $theme->header_config['links'] ?? [];
+        if (array_key_exists('header_links_text', $validated)) {
+            $lines = preg_split('/\r\n|\r|\n/', (string) ($validated['header_links_text'] ?? '')) ?: [];
+            $parsedLinks = [];
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '' || !str_contains($line, '|')) {
+                    continue;
+                }
+                [$label, $url] = array_map('trim', explode('|', $line, 2));
+                if ($label !== '' && $url !== '') {
+                    $parsedLinks[] = ['label' => $label, 'url' => $url];
+                }
+            }
+            $links = $parsedLinks;
+        }
 
         $this->content->updateTheme($theme, [
             'branding' => [
@@ -98,6 +116,7 @@ class WebsiteStudioController extends Controller
                 'show_register' => (bool) ($validated['show_register'] ?? false),
                 'login_label' => $validated['login_label'] ?: 'Sign In',
                 'register_label' => $validated['register_label'] ?: 'Get Started',
+                'links' => $links,
             ],
             'footer_config' => [
                 'tagline' => $validated['footer_tagline'] ?? 'Host. Manage. Scale.',

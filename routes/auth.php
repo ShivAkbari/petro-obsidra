@@ -16,6 +16,8 @@ use Pterodactyl\Http\Controllers\Auth;
 // They all route to the same controller function which passes off to React.
 Route::get('/login', [Auth\LoginController::class, 'index'])->name('auth.login');
 Route::get('/register', [Auth\LoginController::class, 'index'])->name('auth.register');
+Route::get('/oidc/redirect', [Auth\OidcController::class, 'redirect'])->name('auth.oidc.redirect');
+Route::get('/oidc/callback', [Auth\OidcController::class, 'callback'])->name('auth.oidc.callback');
 Route::get('/password', [Auth\LoginController::class, 'index'])->name('auth.forgot-password');
 Route::get('/password/reset/{token}', [Auth\LoginController::class, 'index'])->name('auth.reset');
 
