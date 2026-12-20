@@ -137,7 +137,7 @@ class PlanController extends ApplicationApiController
 
     private function authorizePlanAccess(Request $request, int $action): void
     {
-        $apiKey = $request->attributes->get('api_key');
+        $apiKey = $request->user()?->currentAccessToken();
         if (!$apiKey instanceof ApiKey || !AdminAcl::check($apiKey, AdminAcl::RESOURCE_PLANS, $action)) {
             throw new AccessDeniedHttpException('This action is unauthorized.');
         }
