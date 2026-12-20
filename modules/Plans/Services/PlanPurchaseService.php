@@ -30,7 +30,8 @@ class PlanPurchaseService
         ServicePlan $plan,
         ?string $idempotencyKey = null,
         bool $allowPrivate = false,
-        array $metadata = []
+        array $metadata = [],
+        string $paymentMethod = PlanPurchase::METHOD_MANUAL_TEST_ACTIVATION
     ): array {
         if (!$plan->is_active) {
             throw new RuntimeException('This plan is currently inactive and cannot be activated.');
@@ -40,7 +41,7 @@ class PlanPurchaseService
             throw new RuntimeException('You are not authorized to activate a private plan.');
         }
 
-        $result = DB::transaction(function () use ($user, $plan, $idempotencyKey, $metadata) {
+        $result = DB::transaction(function () use ($user, $plan, $idempotencyKey, $metadata, $paymentMethod) {
             if ($idempotencyKey !== null && $idempotencyKey !== '') {
                 $existingPurchase = PlanPurchase::query()
                     ->where('idempotency_key', $idempotencyKey)
@@ -70,11 +71,11 @@ class PlanPurchaseService
                 'currency_snapshot' => $plan->currency,
                 'billing_cycle_snapshot' => $plan->billing_cycle,
                 'resource_snapshot' => $plan->resourceSnapshot(),
-                'payment_method' => PlanPurchase::METHOD_MANUAL_TEST_ACTIVATION,
+                'payment_method' => $paymentMethod,
                 'status' => PlanPurchase::STATUS_COMPLETED,
                 'idempotency_key' => $idempotencyKey ?: null,
                 'activated_at' => $now,
-                'metadata' => array_merge($metadata, ['activation_mode' => 'direct_test_no_gateway']),
+                'metadata' => array_merge($metadata, ['activation_mode' => $paymentMethod]),
             ]);
 
             $service = CustomerService::create([
@@ -103,7 +104,7 @@ class PlanPurchaseService
                 context: [
                     'plan_id' => $plan->id,
                     'purchase_uuid' => $purchase->purchase_uuid,
-                    'payment_method' => PlanPurchase::METHOD_MANUAL_TEST_ACTIVATION,
+                    'payment_method' => $paymentMethod,
                 ]
             );
 

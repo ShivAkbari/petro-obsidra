@@ -30,6 +30,7 @@ export interface ServicePlan {
     currency: string;
     billing_cycle: 'one_time' | 'daily' | 'weekly' | 'monthly' | 'yearly';
     resources: PlanResources;
+    available_gateways: string[];
 }
 
 export interface CustomerService {
@@ -64,14 +65,33 @@ export const getPlans = async (params?: { category?: string; q?: string }): Prom
     return data;
 };
 
-export const purchasePlanDirect = async (slug: string, idempotencyKey?: string): Promise<{
+export const purchasePlanDirect = async (
+    slug: string,
+    gateway: string,
+    idempotencyKey?: string
+): Promise<{
     message: string;
     deduplicated: boolean;
     service: CustomerService;
 }> => {
     const { data } = await http.post(`/api/client/plans/${encodeURIComponent(slug)}/purchase`, {
+        gateway,
         idempotency_key: idempotencyKey,
     });
+    return data;
+};
+
+export const createGatewayCheckout = async (
+    slug: string,
+    gateway: 'razorpay' | 'cashfree'
+): Promise<{
+    gateway: string;
+    order_id: string | null;
+    payment_session_id?: string | null;
+    amount_minor: number;
+    currency: string;
+}> => {
+    const { data } = await http.post(`/api/client/plans/${encodeURIComponent(slug)}/checkout`, { gateway });
     return data;
 };
 

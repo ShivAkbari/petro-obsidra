@@ -141,6 +141,37 @@
     <textarea id="features" name="features" rows="4" class="form-control" placeholder="DDoS Protection&#10;NVMe Storage&#10;99.9% Uptime SLA">{{ old('features', isset($plan) && is_array($plan->features) ? implode("\n", $plan->features) : '') }}</textarea>
 </div>
 
+<div class="form-group">
+    <label>Allowed Payment Gateways <span class="field-required"></span></label>
+    @php
+        $selectedGateways = old('allowed_gateways', $plan->allowed_gateways ?? ['razorpay', 'cashfree']);
+        if (!is_array($selectedGateways)) {
+            $selectedGateways = [];
+        }
+    @endphp
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="checkbox checkbox-primary no-margin-bottom">
+                <input id="gwRazorpay" type="checkbox" name="allowed_gateways[]" value="razorpay" {{ in_array('razorpay', $selectedGateways, true) ? 'checked' : '' }}>
+                <label for="gwRazorpay" class="strong">Razorpay</label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="checkbox checkbox-primary no-margin-bottom">
+                <input id="gwCashfree" type="checkbox" name="allowed_gateways[]" value="cashfree" {{ in_array('cashfree', $selectedGateways, true) ? 'checked' : '' }}>
+                <label for="gwCashfree" class="strong">Cashfree</label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="checkbox checkbox-primary no-margin-bottom">
+                <input id="gwManualTest" type="checkbox" name="allowed_gateways[]" value="manual_test_activation" {{ in_array('manual_test_activation', $selectedGateways, true) ? 'checked' : '' }}>
+                <label for="gwManualTest" class="strong">Manual Test Activation</label>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted small" style="margin-top: 6px;">Customers must select one of the enabled gateways above to purchase this plan.</p>
+</div>
+
 <div class="row">
     <div class="col-md-4">
         <div class="form-group">

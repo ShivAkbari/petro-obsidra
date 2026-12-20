@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faCheck, faCube, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import Spinner from '@/components/elements/Spinner';
-import { getPlans, PlanCategory, purchasePlanDirect, ServicePlan } from '@/api/plans/getPlans';
+import { createGatewayCheckout, getPlans, PlanCategory, purchasePlanDirect, ServicePlan } from '@/api/plans/getPlans';
 
 const formatMb = (mb: number) => (mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`);
 
@@ -18,6 +18,7 @@ export default () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [activatingSlug, setActivatingSlug] = useState<string | null>(null);
+    const [selectedGateways, setSelectedGateways] = useState<Record<string, string>>({});
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [provisionedServerUrl, setProvisionedServerUrl] = useState<string | null>(null);
     const [detailPlan, setDetailPlan] = useState<ServicePlan | null>(null);
@@ -49,13 +50,28 @@ export default () => {
     };
 
     const handlePurchase = async (plan: ServicePlan) => {
+        const gateway = selectedGateways[plan.slug] || '';
+        if (!gateway) {
+            setError(`Please select a payment gateway for "${plan.name}" before purchasing.`);
+            return;
+        }
+
         setActivatingSlug(plan.slug);
         setError(null);
         setSuccessMessage(null);
         setProvisionedServerUrl(null);
         try {
+            if (gateway === 'razorpay' || gateway === 'cashfree') {
+                const checkout = await createGatewayCheckout(plan.slug, gateway);
+                setSuccessMessage(
+                    `${gateway.toUpperCase()} order created (${checkout.order_id}). Complete payment in gateway checkout to activate.`
+                );
+                setDetailPlan(null);
+                return;
+            }
+
             const idempotencyKey = `web-${plan.slug}-${Date.now()}`;
-            const res = await purchasePlanDirect(plan.slug, idempotencyKey);
+            const res = await purchasePlanDirect(plan.slug, gateway, idempotencyKey);
             if (res.service?.server?.uuid_short) {
                 setSuccessMessage(`${res.message} Server "${res.service.server.name}" has been created in your panel.`);
                 setProvisionedServerUrl(`/server/${res.service.server.uuid_short}`);
@@ -64,7 +80,7 @@ export default () => {
             }
             setDetailPlan(null);
         } catch (err) {
-            setError(`Could not activate "${plan.name}". Please verify the plan is still active.`);
+            setError(`Could not process "${plan.name}" with gateway "${gateway}".`);
         } finally {
             setActivatingSlug(null);
         }
@@ -264,22 +280,56 @@ export default () => {
                                 )}
                             </div>
 
-                            <div className={'flex items-center gap-2.5'}>
-                                <button
-                                    type={'button'}
-                                    onClick={() => setDetailPlan(plan)}
-                                    className={'px-4 py-2.5 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs font-medium text-neutral-200 hover:border-violet-400 transition-colors'}
-                                >
-                                    Details
-                                </button>
-                                <button
-                                    type={'button'}
-                                    disabled={activatingSlug === plan.slug}
-                                    onClick={() => handlePurchase(plan)}
-                                    className={'flex-1 px-4 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-50 text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'}
-                                >
-                                    {activatingSlug === plan.slug ? 'Activating...' : 'Activate Plan'}
-                                </button>
+                            <div className={'space-y-3'}>
+                                <div>
+                                    <label className={'block text-2xs font-mono uppercase tracking-wider text-neutral-300 mb-1'}>
+                                        Payment Gateway
+                                    </label>
+                                    {plan.available_gateways.length === 0 ? (
+                                        <div className={'px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-400'}>
+                                            No payment gateway configured
+                                        </div>
+                                    ) : (
+                                        <select
+                                            value={selectedGateways[plan.slug] || ''}
+                                            onChange={(e) =>
+                                                setSelectedGateways((prev) => ({
+                                                    ...prev,
+                                                    [plan.slug]: e.target.value,
+                                                }))
+                                            }
+                                            className={'w-full px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-100 focus:border-violet-500'}
+                                        >
+                                            <option value={''}>Select gateway...</option>
+                                            {plan.available_gateways.map((gw) => (
+                                                <option key={gw} value={gw}>
+                                                    {gw === 'razorpay'
+                                                        ? 'Razorpay'
+                                                        : gw === 'cashfree'
+                                                        ? 'Cashfree'
+                                                        : 'Manual Test Activation'}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
+                                </div>
+                                <div className={'flex items-center gap-2.5'}>
+                                    <button
+                                        type={'button'}
+                                        onClick={() => setDetailPlan(plan)}
+                                        className={'px-4 py-2.5 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs font-medium text-neutral-200 hover:border-violet-400 transition-colors'}
+                                    >
+                                        Details
+                                    </button>
+                                    <button
+                                        type={'button'}
+                                        disabled={activatingSlug === plan.slug || !selectedGateways[plan.slug]}
+                                        onClick={() => handlePurchase(plan)}
+                                        className={'flex-1 px-4 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'}
+                                    >
+                                        {activatingSlug === plan.slug ? 'Processing...' : 'Purchase / Activate'}
+                                    </button>
+                                </div>
                             </div>
                         </article>
                     ))}
@@ -318,11 +368,11 @@ export default () => {
                             </button>
                             <button
                                 type={'button'}
-                                disabled={activatingSlug === detailPlan.slug}
+                                disabled={activatingSlug === detailPlan.slug || !selectedGateways[detailPlan.slug]}
                                 onClick={() => handlePurchase(detailPlan)}
-                                className={'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black'}
+                                className={'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 text-xs font-semibold text-black'}
                             >
-                                {activatingSlug === detailPlan.slug ? 'Activating...' : 'Confirm Activation'}
+                                {activatingSlug === detailPlan.slug ? 'Processing...' : 'Confirm Purchase'}
                             </button>
                         </div>
                     </div>

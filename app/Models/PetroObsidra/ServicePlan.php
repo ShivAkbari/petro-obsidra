@@ -48,6 +48,7 @@ class ServicePlan extends Model
         'backup_limit',
         'server_limit',
         'features',
+        'allowed_gateways',
         'visibility',
         'is_active',
         'sort_order',
@@ -66,6 +67,7 @@ class ServicePlan extends Model
         'backup_limit' => 'integer',
         'server_limit' => 'integer',
         'features' => 'array',
+        'allowed_gateways' => 'array',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];

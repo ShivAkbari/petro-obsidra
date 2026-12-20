@@ -124,6 +124,9 @@ class PlanManagementService
             'backup_limit' => (int) ($data['backup_limit'] ?? $existing?->backup_limit ?? 0),
             'server_limit' => (int) ($data['server_limit'] ?? $existing?->server_limit ?? 1),
             'features' => $features,
+            'allowed_gateways' => array_values(array_unique(array_filter(
+                (array) ($data['allowed_gateways'] ?? $existing?->allowed_gateways ?? [])
+            ))),
             'visibility' => $data['visibility'] ?? $existing?->visibility ?? ServicePlan::VISIBILITY_PUBLIC,
             'is_active' => array_key_exists('is_active', $data)
                 ? (bool) $data['is_active']

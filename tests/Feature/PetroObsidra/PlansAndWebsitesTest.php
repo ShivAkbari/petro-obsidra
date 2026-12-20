@@ -44,6 +44,7 @@ class PlansAndWebsitesTest extends IntegrationTestCase
             'backup_limit' => 3,
             'server_limit' => 1,
             'features' => "NVMe Storage\nDDoS Shield",
+            'allowed_gateways' => ['razorpay', 'manual_test_activation'],
             'visibility' => 'public',
             'is_active' => 1,
         ]);
@@ -67,6 +68,7 @@ class PlansAndWebsitesTest extends IntegrationTestCase
             'database_limit' => 4,
             'backup_limit' => 5,
             'server_limit' => 2,
+            'allowed_gateways' => ['razorpay', 'cashfree'],
             'visibility' => 'public',
             'is_active' => 1,
         ])->assertRedirect();
@@ -99,6 +101,7 @@ class PlansAndWebsitesTest extends IntegrationTestCase
             'database_limit' => 1,
             'backup_limit' => 1,
             'server_limit' => 1,
+            'allowed_gateways' => ['manual_test_activation'],
             'visibility' => 'public',
             'is_active' => true,
         ]);
@@ -131,8 +134,20 @@ class PlansAndWebsitesTest extends IntegrationTestCase
         $this->getJson('/api/client/plans/private-vip')->assertNotFound();
         $this->postJson('/api/client/plans/private-vip/purchase')->assertNotFound();
 
-        // 6, 7 & 10. Customer activates public plan; tampered price/resources in request are ignored
+        // Purchasing without gateway selection is rejected (422)
+        $this->postJson('/api/client/plans/public-starter/purchase', [
+            'idempotency_key' => 'test-no-gw',
+        ])->assertStatus(422);
+
+        // Purchasing with an unallowed gateway is rejected (422)
+        $this->postJson('/api/client/plans/public-starter/purchase', [
+            'gateway' => 'cashfree',
+            'idempotency_key' => 'test-bad-gw',
+        ])->assertStatus(422);
+
+        // 6, 7 & 10. Customer activates public plan with allowed gateway; tampered price/resources in request are ignored
         $purchaseRes = $this->postJson('/api/client/plans/public-starter/purchase', [
+            'gateway' => 'manual_test_activation',
             'idempotency_key' => 'test-idem-1',
             'price_minor' => 0,
             'cpu_limit' => 99999,
@@ -198,6 +213,7 @@ class PlansAndWebsitesTest extends IntegrationTestCase
             'database_limit' => 3,
             'backup_limit' => 4,
             'server_limit' => 1,
+            'allowed_gateways' => ['manual_test_activation'],
             'visibility' => 'public',
             'is_active' => true,
         ]);
@@ -205,7 +221,9 @@ class PlansAndWebsitesTest extends IntegrationTestCase
         $customer = User::factory()->create(['root_admin' => false]);
         Sanctum::actingAs($customer, ['*']);
 
-        $res = $this->postJson('/api/client/plans/obsidian-4gb/purchase')->assertCreated();
+        $res = $this->postJson('/api/client/plans/obsidian-4gb/purchase', [
+            'gateway' => 'manual_test_activation',
+        ])->assertCreated();
         $serverUuid = $res->json('service.server.uuid');
         $this->assertNotEmpty($serverUuid);
 
@@ -235,6 +253,7 @@ class PlansAndWebsitesTest extends IntegrationTestCase
             'database_limit' => 2,
             'backup_limit' => 2,
             'server_limit' => 1,
+            'allowed_gateways' => ['manual_test_activation'],
             'visibility' => 'public',
             'is_active' => true,
         ]);

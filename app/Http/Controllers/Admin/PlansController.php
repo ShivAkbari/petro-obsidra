@@ -220,6 +220,8 @@ class PlansController extends Controller
             'backup_limit' => 'required|integer|min:0',
             'server_limit' => 'required|integer|min:0',
             'features' => 'nullable|string|max:5000',
+            'allowed_gateways' => 'required|array|min:1',
+            'allowed_gateways.*' => ['string', Rule::in(['razorpay', 'cashfree', 'manual_test_activation'])],
             'visibility' => ['required', Rule::in([ServicePlan::VISIBILITY_PUBLIC, ServicePlan::VISIBILITY_PRIVATE])],
             'is_active' => 'sometimes|boolean',
             'sort_order' => 'nullable|integer|min:0',

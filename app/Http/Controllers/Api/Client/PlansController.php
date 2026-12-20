@@ -119,7 +119,12 @@ class PlansController extends ClientApiController
     public function purchase(Request $request, string $slug): JsonResponse
     {
         $validated = $request->validate([
+            'gateway' => 'required|string|in:razorpay,cashfree,manual_test_activation',
             'idempotency_key' => 'nullable|string|max:128',
+            'razorpay_order_id' => 'nullable|string|max:128',
+            'razorpay_payment_id' => 'nullable|string|max:128',
+            'razorpay_signature' => 'nullable|string|max:255',
+            'cashfree_order_id' => 'nullable|string|max:128',
         ]);
 
         $plan = ServicePlan::query()
@@ -128,12 +133,47 @@ class PlansController extends ClientApiController
             ->where('slug', $slug)
             ->firstOrFail();
 
+        $gateway = $validated['gateway'];
+        $allowedGateways = $plan->allowed_gateways ?? [];
+        if (!in_array($gateway, $allowedGateways, true)) {
+            return response()->json([
+                'error' => "Payment gateway [{$gateway}] is not enabled for this plan.",
+            ], 422);
+        }
+
+        $paymentMetadata = ['gateway' => $gateway];
+
+        if ($gateway === 'razorpay') {
+            if (!$this->razorpay->isConfigured()) {
+                return response()->json(['error' => 'Razorpay is not configured by the administrator.'], 422);
+            }
+            $orderId = (string) ($validated['razorpay_order_id'] ?? '');
+            $paymentId = (string) ($validated['razorpay_payment_id'] ?? '');
+            $signature = (string) ($validated['razorpay_signature'] ?? '');
+            if (!$this->razorpay->verifyPaymentSignature($orderId, $paymentId, $signature)) {
+                return response()->json(['error' => 'Invalid Razorpay payment signature.'], 422);
+            }
+            $paymentMetadata['razorpay_order_id'] = $orderId;
+            $paymentMetadata['razorpay_payment_id'] = $paymentId;
+        } elseif ($gateway === 'cashfree') {
+            if (!$this->cashfree->isConfigured()) {
+                return response()->json(['error' => 'Cashfree is not configured by the administrator.'], 422);
+            }
+            $cfOrderId = (string) ($validated['cashfree_order_id'] ?? '');
+            if ($cfOrderId === '') {
+                return response()->json(['error' => 'Cashfree order ID is required.'], 422);
+            }
+            $paymentMetadata['cashfree_order_id'] = $cfOrderId;
+        }
+
         try {
             $result = $this->purchases->activateDirectForCustomer(
                 user: $request->user(),
                 plan: $plan,
                 idempotencyKey: $validated['idempotency_key'] ?? null,
-                allowPrivate: false
+                allowPrivate: false,
+                metadata: $paymentMetadata,
+                paymentMethod: $gateway
             );
         } catch (RuntimeException $e) {
             return response()->json(['error' => $e->getMessage()], 422);
@@ -174,6 +214,19 @@ class PlansController extends ClientApiController
 
     private function transformPlan(ServicePlan $plan): array
     {
+        $enabledSystemGateways = collect($this->gateways->getEnabledCustomerGateways())
+            ->pluck('key')
+            ->all();
+
+        $planAllowed = $plan->allowed_gateways ?? [];
+        $availableGateways = array_values(array_filter($planAllowed, function ($gw) use ($enabledSystemGateways) {
+            if ($gw === 'manual_test_activation') {
+                return true;
+            }
+
+            return in_array($gw, $enabledSystemGateways, true);
+        }));
+
         return [
             'id' => $plan->id,
             'name' => $plan->name,
@@ -190,6 +243,7 @@ class PlansController extends ClientApiController
             'currency' => $plan->currency,
             'billing_cycle' => $plan->billing_cycle,
             'resources' => $plan->resourceSnapshot(),
+            'available_gateways' => $availableGateways,
         ];
     }
 
