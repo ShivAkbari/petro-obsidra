@@ -70,6 +70,8 @@
         ],
         "psr-4": {
             "Pterodactyl\\": "app/",
+            "PetroObsidra\\Modules\\": "modules/",
+            "PetroObsidra\\Integrations\\": "integrations/",
             "Database\\Factories\\": "database/Factories/",
             "Database\\Seeders\\": "database/Seeders/"
         }

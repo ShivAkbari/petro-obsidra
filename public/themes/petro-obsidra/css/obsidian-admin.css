@@ -1,0 +1,62 @@
+/* Petro-OBSIDRA Admin Obsidian Theme */
+body.skin-blue .main-header .navbar,
+body.skin-blue .main-header .logo {
+    background-color: #0d1114;
+    border-bottom: 1px solid #1a2127;
+}
+
+body.skin-blue .main-header .logo:hover {
+    background-color: #12171b;
+}
+
+body.skin-blue .main-header .logo span {
+    color: #e4e8ec;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+body.skin-blue .main-sidebar,
+body.skin-blue .left-side {
+    background-color: #080a0c;
+    border-right: 1px solid #1a2127;
+}
+
+body.skin-blue .sidebar-menu > li.active > a {
+    border-left-color: #16a34a;
+    background-color: #12171b;
+    color: #e4e8ec;
+}
+
+body.skin-blue .sidebar-menu > li:hover > a {
+    background-color: #12171b;
+    color: #10b981;
+}
+
+.content-wrapper,
+.right-side {
+    background-color: #0b0e11;
+    color: #cbd2d9;
+}
+
+.box {
+    background: #12171b;
+    border-top: 2px solid #16a34a;
+    border-radius: 4px;
+}
+
+.box-header {
+    color: #e4e8ec;
+    border-bottom: 1px solid #1a2127;
+}
+
+.btn-primary {
+    background-color: #15803d;
+    border-color: #166534;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #16a34a;
+    border-color: #15803d;
+}

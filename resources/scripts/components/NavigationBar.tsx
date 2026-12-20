@@ -27,7 +27,7 @@ const RightNavigation = styled.div`
         &:active,
         &:hover,
         &.active {
-            box-shadow: inset 0 -2px ${theme`colors.cyan.600`.toString()};
+            box-shadow: inset 0 -2px ${theme`colors.emerald.500`.toString()};
         }
     }
 `;
@@ -46,17 +46,18 @@ export default () => {
     };
 
     return (
-        <div className={'w-full bg-neutral-900 shadow-md overflow-x-auto'}>
+        <div className={'w-full bg-neutral-900 border-b border-neutral-700 overflow-x-auto'}>
             <SpinnerOverlay visible={isLoggingOut} />
             <div className={'mx-auto w-full flex items-center h-[3.5rem] max-w-[1200px]'}>
-                <div id={'logo'} className={'flex-1'}>
+                <div id={'logo'} className={'flex-1 flex items-center'}>
                     <Link
                         to={'/'}
                         className={
-                            'text-2xl font-header px-4 no-underline text-neutral-200 hover:text-neutral-100 transition-colors duration-150'
+                            'inline-flex items-center gap-2.5 text-lg font-header font-semibold tracking-wider uppercase px-4 no-underline text-neutral-100 hover:text-emerald-400 transition-colors duration-150'
                         }
                     >
-                        {name}
+                        <span className={'inline-block w-2 h-2 rounded-full bg-emerald-500'} />
+                        <span>{name || 'PETRO-OBSIDRA'}</span>
                     </Link>
                 </div>
                 <RightNavigation className={'flex h-full items-center justify-center'}>
