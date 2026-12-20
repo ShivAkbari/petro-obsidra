@@ -10,6 +10,7 @@ import StatGraphs from '@/components/server/console/StatGraphs';
 import PowerButtons from '@/components/server/console/PowerButtons';
 import ServerDetailsBlock from '@/components/server/console/ServerDetailsBlock';
 import { Alert } from '@/components/elements/alert';
+import { ObsidraPageTransition } from '@/components/elements/Motion';
 
 export type PowerAction = 'start' | 'stop' | 'restart' | 'kill';
 
@@ -23,7 +24,8 @@ const ServerConsoleContainer = () => {
 
     return (
         <ServerContentBlock title={'Console'}>
-            {(isNodeUnderMaintenance || isInstalling || isTransferring) && (
+            <ObsidraPageTransition>
+                {(isNodeUnderMaintenance || isInstalling || isTransferring) && (
                 <Alert type={'warning'} className={'mb-4'}>
                     {isNodeUnderMaintenance
                         ? 'The node of this server is currently under maintenance and all actions are unavailable.'
@@ -57,6 +59,7 @@ const ServerConsoleContainer = () => {
                 </Spinner.Suspense>
             </div>
             <Features enabled={eggFeatures} />
+            </ObsidraPageTransition>
         </ServerContentBlock>
     );
 };
