@@ -236,12 +236,14 @@ class WebsiteStudioTest extends IntegrationTestCase
             ->assertStatus(422);
 
         // Tenant A's panel wrapper, API, and storefront all reflect game-hosting (#05070B)
-        $this->actingAs($tenantA)->getJson('/api/client/theme')->assertOk()->assertJsonPath('active_theme.key', 'game-hosting');
+        $this->actingAs($tenantA, 'web')->getJson('/api/client/theme')->assertOk()->assertJsonPath('active_theme.key', 'game-hosting');
         $this->actingAs($tenantA, 'web')->get('/')->assertOk()->assertSee('--obs-bg-primary: #05070B');
         $this->actingAs($tenantA, 'web')->get('/store')->assertOk()->assertSee('--bg-primary: #05070B');
 
+        app('auth')->forgetGuards();
+
         // Tenant B remains isolated on web-hosting (#F8FAFC)
-        $this->actingAs($tenantB)->getJson('/api/client/theme')->assertOk()->assertJsonPath('active_theme.key', 'web-hosting');
+        $this->actingAs($tenantB, 'web')->getJson('/api/client/theme')->assertOk()->assertJsonPath('active_theme.key', 'web-hosting');
         $this->actingAs($tenantB, 'web')->get('/')->assertOk()->assertSee('--obs-bg-primary: #F8FAFC');
         $this->actingAs($tenantB, 'web')->get('/store')->assertOk()->assertSee('--bg-primary: #F8FAFC');
     }
