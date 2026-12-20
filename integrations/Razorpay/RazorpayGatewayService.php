@@ -3,6 +3,7 @@
 namespace PetroObsidra\Integrations\Razorpay;
 
 use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\RequestException;
 use Pterodactyl\Models\PetroObsidra\IntegrationConfiguration;
 use RuntimeException;
 
@@ -40,15 +41,23 @@ class RazorpayGatewayService
             throw new RuntimeException('Razorpay credentials are missing.');
         }
 
-        $res = $this->http->request('POST', 'https://api.razorpay.com/v1/orders', [
-            'auth' => [$keyId, $keySecret],
-            'json' => [
-                'amount' => $amountMinor,
-                'currency' => strtoupper($currency),
-                'receipt' => $receipt,
-            ],
-            'timeout' => 15,
-        ]);
+        try {
+            $res = $this->http->request('POST', 'https://api.razorpay.com/v1/orders', [
+                'auth' => [$keyId, $keySecret],
+                'json' => [
+                    'amount' => $amountMinor,
+                    'currency' => strtoupper($currency),
+                    'receipt' => $receipt,
+                ],
+                'timeout' => 15,
+            ]);
+        } catch (RequestException $e) {
+            $body = $e->hasResponse() ? (string) $e->getResponse()->getBody() : '';
+            $decoded = json_decode($body, true);
+            $desc = $decoded['error']['description'] ?? $e->getMessage();
+
+            throw new RuntimeException('Razorpay: ' . $desc, 0, $e);
+        }
 
         $data = json_decode((string) $res->getBody(), true, 512, JSON_THROW_ON_ERROR);
         $data['key_id'] = $keyId;

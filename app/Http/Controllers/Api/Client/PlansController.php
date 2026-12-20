@@ -82,33 +82,37 @@ class PlansController extends ClientApiController
             ->firstOrFail();
 
         $receipt = 'petro_' . Str::uuid();
-        if ($gateway === 'razorpay') {
-            $order = $this->razorpay->createOrder($receipt, (int) $plan->price_minor, $plan->currency);
+        try {
+            if ($gateway === 'razorpay') {
+                $order = $this->razorpay->createOrder($receipt, (int) $plan->price_minor, $plan->currency);
+
+                return response()->json([
+                    'gateway' => 'razorpay',
+                    'key_id' => $order['key_id'] ?? null,
+                    'order_id' => $order['id'] ?? null,
+                    'amount_minor' => $plan->price_minor,
+                    'currency' => $plan->currency,
+                    'plan_name' => $plan->name,
+                ]);
+            }
+
+            $user = $request->user();
+            $order = $this->cashfree->createOrder($receipt, (int) $plan->price_minor, $plan->currency, [
+                'id' => (string) $user->id,
+                'email' => $user->email,
+                'name' => trim(($user->name_first ?? '') . ' ' . ($user->name_last ?? '')) ?: $user->username,
+            ]);
 
             return response()->json([
-                'gateway' => 'razorpay',
-                'key_id' => $order['key_id'] ?? null,
-                'order_id' => $order['id'] ?? null,
+                'gateway' => 'cashfree',
+                'order_id' => $order['order_id'] ?? $receipt,
+                'payment_session_id' => $order['payment_session_id'] ?? null,
                 'amount_minor' => $plan->price_minor,
                 'currency' => $plan->currency,
-                'plan_name' => $plan->name,
             ]);
+        } catch (RuntimeException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
         }
-
-        $user = $request->user();
-        $order = $this->cashfree->createOrder($receipt, (int) $plan->price_minor, $plan->currency, [
-            'id' => (string) $user->id,
-            'email' => $user->email,
-            'name' => trim(($user->name_first ?? '') . ' ' . ($user->name_last ?? '')) ?: $user->username,
-        ]);
-
-        return response()->json([
-            'gateway' => 'cashfree',
-            'order_id' => $order['order_id'] ?? $receipt,
-            'payment_session_id' => $order['payment_session_id'] ?? null,
-            'amount_minor' => $plan->price_minor,
-            'currency' => $plan->currency,
-        ]);
     }
 
     public function show(string $slug): JsonResponse

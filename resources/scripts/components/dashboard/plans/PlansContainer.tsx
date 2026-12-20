@@ -211,7 +211,8 @@ export default () => {
             }
             setDetailPlan(null);
         } catch (err) {
-            setError(`Could not open ${gateway.toUpperCase()} checkout for "${plan.name}".`);
+            const apiMsg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+            setError(apiMsg || `Could not open ${gateway.toUpperCase()} checkout for "${plan.name}".`);
         } finally {
             setActivatingSlug(null);
         }
