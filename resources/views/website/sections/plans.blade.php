@@ -51,7 +51,7 @@
                                 <td style="padding:16px 20px; color:var(--text-muted);">{{ $r['storage_limit_mb'] ?? 0 }} MB</td>
                                 <td style="padding:16px 20px; font-weight:700;">{{ $plan['formatted_price'] }} / {{ $plan['billing_cycle'] }}</td>
                                 <td style="padding:16px 20px; text-align:right;">
-                                    <a href="{{ route('website.deploy', $plan['slug']) }}" class="btn-primary">Deploy</a>
+                                    <a href="{{ url('/store/deploy/' . $plan['slug']) }}" class="btn-primary">Deploy</a>
                                 </td>
                             </tr>
                         @endforeach
@@ -83,7 +83,7 @@
                                 <li>&#10003; {{ $r['database_limit'] ?? 0 }} Databases &middot; {{ $r['backup_limit'] ?? 0 }} Backups</li>
                             </ul>
                         </div>
-                        <a href="{{ route('website.deploy', $plan['slug']) }}" class="btn-primary" style="text-align:center;">Deploy Now</a>
+                        <a href="{{ url('/store/deploy/' . $plan['slug']) }}" class="btn-primary" style="text-align:center;">Deploy Now</a>
                     </div>
                 @endforeach
             </div>
