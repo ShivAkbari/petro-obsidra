@@ -15,6 +15,9 @@ class WebsiteSection extends Model
         'testimonials' => 'Testimonials',
         'faq' => 'FAQ Accordion',
         'cta' => 'Call to Action',
+        'logo_cloud' => 'Logo Cloud',
+        'gallery' => 'Image Gallery',
+        'contact' => 'Contact & Sales',
         'banner' => 'Image Banner',
         'footer' => 'Footer Section',
     ];

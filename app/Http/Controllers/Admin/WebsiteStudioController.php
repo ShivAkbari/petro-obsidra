@@ -325,6 +325,33 @@ class WebsiteStudioController extends Controller
         return response()->json(['status' => 'deleted']);
     }
 
+    public function duplicateSection(WebsiteSection $section): JsonResponse
+    {
+        $copy = $this->content->duplicateSection($section);
+
+        return response()->json(['section' => $copy], 201);
+    }
+
+    public function uploadMedia(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => 'required|image|max:4096',
+        ]);
+
+        $file = $request->file('file');
+        $dir = public_path('uploads/website');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = uniqid('obsidra_', true) . '.' . $file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        return response()->json([
+            'url' => '/uploads/website/' . $filename,
+        ]);
+    }
+
     public function publishPage(WebsitePage $page): JsonResponse
     {
         $published = $this->content->publishPage($page->load('sections'));

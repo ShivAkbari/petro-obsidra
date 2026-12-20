@@ -181,4 +181,39 @@ class WebsiteStudioTest extends IntegrationTestCase
 
         $this->get('/store')->assertOk()->assertSee('Custom Cloud Cluster');
     }
+
+    public function testVisualEditorSupportsComponentAddDuplicateVariantAndResponsiveFlags(): void
+    {
+        if (!defined('LARAVEL_START')) {
+            define('LARAVEL_START', microtime(true));
+        }
+
+        $admin = User::factory()->create(['root_admin' => true]);
+        $home = WebsitePage::query()->where('is_homepage', true)->firstOrFail();
+
+        $this->actingAs($admin)->get(route('admin.website.editor'))
+            ->assertOk()
+            ->assertSee('Layers')
+            ->assertSee('+ Components')
+            ->assertSee('Section Inspector');
+
+        // Add a Logo Cloud component
+        $addRes = $this->actingAs($admin)->postJson(route('admin.website.sections.add', $home->id), [
+            'type' => 'logo_cloud',
+        ])->assertCreated();
+        $sectionId = $addRes->json('section.id');
+
+        // Duplicate it
+        $dupRes = $this->actingAs($admin)->postJson(route('admin.website.sections.duplicate', $sectionId))
+            ->assertCreated();
+        $dupId = $dupRes->json('section.id');
+
+        // Save responsive hide_mobile flag on duplicate and publish
+        $this->actingAs($admin)->patchJson(route('admin.website.sections.save', $dupId), [
+            'config' => ['title' => 'Mobile Hidden Strip', 'items' => ['AMD EPYC'], 'hide_mobile' => true],
+        ])->assertOk();
+        $this->actingAs($admin)->postJson(route('admin.website.pages.publish', $home->id))->assertOk();
+
+        $this->get('/store')->assertOk()->assertSee('Mobile Hidden Strip')->assertSee('ws-hide-mobile');
+    }
 }

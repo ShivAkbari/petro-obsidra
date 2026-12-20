@@ -148,6 +148,11 @@
         }
         @media (max-width: 768px) {
             .nav-links { display: none; }
+            .ws-hide-mobile { display: none !important; }
+            .ws-sec-wrap { padding-top: var(--sec-pad-mobile, var(--sec-pad, 0px)) !important; padding-bottom: var(--sec-pad-mobile, var(--sec-pad, 0px)) !important; }
+        }
+        @media (min-width: 769px) {
+            .ws-hide-desktop { display: none !important; }
         }
     </style>
 </head>

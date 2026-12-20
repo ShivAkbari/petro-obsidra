@@ -236,8 +236,40 @@ class WebsiteContentService
                 'subtitle' => 'Dedicated capacity available on request.',
                 'image_url' => '',
             ],
+            'logo_cloud' => [
+                'title' => 'POWERING INFRASTRUCTURE AT',
+                'items' => ['AMD EPYC', 'CLOUDFLARE', 'NVME GEN4', 'ARISTA 100G'],
+            ],
+            'gallery' => [
+                'title' => 'Infrastructure Showcase',
+                'items' => [
+                    ['caption' => 'Tier-III+ Datacenter Racks', 'image' => ''],
+                    ['caption' => 'Real-time Telemetry Console', 'image' => ''],
+                ],
+            ],
+            'contact' => [
+                'eyebrow' => 'SUPPORT & SALES',
+                'title' => 'Need Custom Infrastructure?',
+                'subtitle' => 'Talk to our solutions engineers for custom clusters or enterprise SLAs.',
+                'email' => 'sales@obsidra.fun',
+            ],
             default => ['title' => ucfirst($type)],
         };
+    }
+
+    public function duplicateSection(WebsiteSection $section): WebsiteSection
+    {
+        $maxOrder = (int) WebsiteSection::query()->where('page_id', $section->page_id)->max('sort_order');
+
+        return WebsiteSection::create([
+            'page_id' => $section->page_id,
+            'type' => $section->type,
+            'label' => $section->label . ' (Copy)',
+            'sort_order' => $maxOrder + 1,
+            'is_visible' => $section->is_visible,
+            'draft_config' => $section->draft_config,
+            'published_config' => null,
+        ]);
     }
 
     public function installTemplate(string $key, ?WebsitePage $page = null): WebsiteTheme

@@ -277,5 +277,7 @@ Route::group(['prefix' => 'website'], function () {
     Route::post('/pages/{page:id}/reorder', [Admin\WebsiteStudioController::class, 'reorderSections'])->name('admin.website.sections.reorder');
     Route::post('/pages/{page:id}/publish', [Admin\WebsiteStudioController::class, 'publishPage'])->name('admin.website.pages.publish');
     Route::patch('/sections/{section:id}', [Admin\WebsiteStudioController::class, 'saveSectionDraft'])->name('admin.website.sections.save');
+    Route::post('/sections/{section:id}/duplicate', [Admin\WebsiteStudioController::class, 'duplicateSection'])->name('admin.website.sections.duplicate');
     Route::delete('/sections/{section:id}', [Admin\WebsiteStudioController::class, 'deleteSection'])->name('admin.website.sections.delete');
+    Route::post('/media', [Admin\WebsiteStudioController::class, 'uploadMedia'])->name('admin.website.media.upload');
 });
