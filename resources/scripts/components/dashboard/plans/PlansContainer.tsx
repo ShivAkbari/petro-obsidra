@@ -1,10 +1,35 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faCheck, faCube, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import Spinner from '@/components/elements/Spinner';
 import { createGatewayCheckout, getPlans, PlanCategory, purchasePlanDirect, ServicePlan } from '@/api/plans/getPlans';
+
+const IconArrowRight = () => (
+    <svg className={'w-3.5 h-3.5'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'2'}>
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'M5 12h14m-7-7 7 7-7 7'} />
+    </svg>
+);
+const IconSearch = () => (
+    <svg className={'w-4 h-4'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'2'}>
+        <circle cx={'11'} cy={'11'} r={'8'} />
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'m21 21-4.3-4.3'} />
+    </svg>
+);
+const IconCheck = () => (
+    <svg className={'w-3.5 h-3.5 text-violet-400 shrink-0'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'2.5'}>
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'M5 13l4 4L19 7'} />
+    </svg>
+);
+const IconCube = () => (
+    <svg className={'w-8 h-8 mx-auto mb-3 text-violet-400'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.8'}>
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'} />
+    </svg>
+);
+const IconTimes = () => (
+    <svg className={'w-4 h-4'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'2'}>
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'M18 6 6 18M6 6l12 12'} />
+    </svg>
+);
 
 const formatMb = (mb: number) => (mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`);
 
@@ -115,7 +140,7 @@ export default () => {
                     }
                 >
                     <span>View My Plans</span>
-                    <FontAwesomeIcon icon={faArrowRight} className={'text-2xs'} />
+                    <IconArrowRight />
                 </Link>
             </div>
 
@@ -146,11 +171,10 @@ export default () => {
                     <button
                         type={'button'}
                         onClick={() => setSelectedCategory('')}
-                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
-                            selectedCategory === ''
-                                ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
-                                : 'text-neutral-300 hover:text-neutral-100'
-                        }`}
+                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${selectedCategory === ''
+                            ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
+                            : 'text-neutral-300 hover:text-neutral-100'
+                            }`}
                     >
                         All Categories
                     </button>
@@ -159,11 +183,10 @@ export default () => {
                             key={cat.id}
                             type={'button'}
                             onClick={() => setSelectedCategory(cat.slug)}
-                            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
-                                selectedCategory === cat.slug
-                                    ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
-                                    : 'text-neutral-300 hover:text-neutral-100'
-                            }`}
+                            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${selectedCategory === cat.slug
+                                ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
+                                : 'text-neutral-300 hover:text-neutral-100'
+                                }`}
                         >
                             {cat.name}
                         </button>
@@ -182,7 +205,7 @@ export default () => {
                         type={'submit'}
                         className={'px-3.5 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs text-neutral-300 hover:border-violet-500 hover:text-violet-400 transition-colors'}
                     >
-                        <FontAwesomeIcon icon={faSearch} />
+                        <IconSearch />
                     </button>
                 </form>
             </div>
@@ -191,7 +214,7 @@ export default () => {
                 <Spinner centered />
             ) : plans.length === 0 ? (
                 <div className={'obsidian-card rounded-xl p-12 text-center text-neutral-300'}>
-                    <FontAwesomeIcon icon={faCube} className={'text-3xl mb-3 text-violet-400'} />
+                    <IconCube />
                     <p className={'text-sm'}>No active public plans match your current filter.</p>
                 </div>
             ) : (
@@ -272,7 +295,7 @@ export default () => {
                                     <ul className={'mt-5 pt-5 border-t border-obsidian-border space-y-2.5'}>
                                         {plan.resources.features.map((feat, idx) => (
                                             <li key={idx} className={'text-xs text-neutral-300 flex items-center gap-2.5'}>
-                                                <FontAwesomeIcon icon={faCheck} className={'text-violet-400'} />
+                                                <IconCheck />
                                                 <span>{feat}</span>
                                             </li>
                                         ))}
@@ -306,8 +329,8 @@ export default () => {
                                                     {gw === 'razorpay'
                                                         ? 'Razorpay'
                                                         : gw === 'cashfree'
-                                                        ? 'Cashfree'
-                                                        : 'Manual Test Activation'}
+                                                            ? 'Cashfree'
+                                                            : 'Manual Test Activation'}
                                                 </option>
                                             ))}
                                         </select>
@@ -342,7 +365,7 @@ export default () => {
                         <div className={'flex items-center justify-between border-b border-obsidian-border pb-3 mb-4'}>
                             <h3 className={'text-lg font-header font-semibold text-neutral-100'}>{detailPlan.name}</h3>
                             <button type={'button'} onClick={() => setDetailPlan(null)} className={'text-neutral-300 hover:text-neutral-100'}>
-                                <FontAwesomeIcon icon={faTimes} />
+                                <IconTimes />
                             </button>
                         </div>
                         <p className={'text-sm text-neutral-300 mb-4'}>{detailPlan.description || 'No description provided.'}</p>

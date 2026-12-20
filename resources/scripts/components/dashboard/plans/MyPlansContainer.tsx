@@ -1,10 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLayerGroup, faTimes } from '@fortawesome/free-solid-svg-icons';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import Spinner from '@/components/elements/Spinner';
 import { CustomerService, getMyPlans } from '@/api/plans/getPlans';
+
+const IconLayers = () => (
+    <svg className={'w-8 h-8 mx-auto mb-3 text-violet-400'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.8'}>
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'m12 2 10 5-10 5L2 7l10-5z'} />
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'m2 17 10 5 10-5M2 12l10 5 10-5'} />
+    </svg>
+);
+const IconTimes = () => (
+    <svg className={'w-4 h-4'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'2'}>
+        <path strokeLinecap={'round'} strokeLinejoin={'round'} d={'M18 6 6 18M6 6l12 12'} />
+    </svg>
+);
 
 const formatMb = (mb: number) => (mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`);
 
@@ -66,7 +76,7 @@ export default () => {
                 <Spinner centered />
             ) : services.length === 0 ? (
                 <div className={'obsidian-card rounded-xl p-12 text-center text-neutral-300'}>
-                    <FontAwesomeIcon icon={faLayerGroup} className={'text-3xl mb-3 text-violet-400'} />
+                    <IconLayers />
                     <p className={'text-sm mb-5'}>You have not activated any plans yet.</p>
                     <Link
                         to={'/plans'}
@@ -164,7 +174,7 @@ export default () => {
                                 onClick={() => setSelectedService(null)}
                                 className={'text-neutral-300 hover:text-neutral-100'}
                             >
-                                <FontAwesomeIcon icon={faTimes} />
+                                <IconTimes />
                             </button>
                         </div>
 
