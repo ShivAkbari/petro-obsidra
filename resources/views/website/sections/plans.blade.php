@@ -38,16 +38,17 @@
                     </thead>
                     <tbody>
                         @foreach($catalog['plans'] as $plan)
+                            @php $r = $plan['resources'] ?? []; @endphp
                             <tr style="border-bottom:1px solid var(--border-color);">
                                 <td style="padding:16px 20px; font-weight:600;">
                                     {{ $plan['name'] }}
-                                    @if($plan['is_recommended'])
+                                    @if(!empty($plan['is_recommended']))
                                         <span class="ws-mono-chip" style="margin-left:8px;">Recommended</span>
                                     @endif
                                 </td>
-                                <td style="padding:16px 20px; color:var(--text-muted);">{{ $plan['cpu_limit'] }}%</td>
-                                <td style="padding:16px 20px; color:var(--text-muted);">{{ $plan['ram_limit_mb'] }} MB</td>
-                                <td style="padding:16px 20px; color:var(--text-muted);">{{ $plan['storage_limit_mb'] }} MB</td>
+                                <td style="padding:16px 20px; color:var(--text-muted);">{{ $r['cpu_limit'] ?? 0 }}%</td>
+                                <td style="padding:16px 20px; color:var(--text-muted);">{{ $r['ram_limit_mb'] ?? 0 }} MB</td>
+                                <td style="padding:16px 20px; color:var(--text-muted);">{{ $r['storage_limit_mb'] ?? 0 }} MB</td>
                                 <td style="padding:16px 20px; font-weight:700;">{{ $plan['formatted_price'] }} / {{ $plan['billing_cycle'] }}</td>
                                 <td style="padding:16px 20px; text-align:right;">
                                     <a href="{{ route('website.deploy', $plan['slug']) }}" class="btn-primary">Deploy</a>
@@ -60,11 +61,12 @@
         @else
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px;">
                 @foreach($catalog['plans'] as $plan)
-                    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; {{ $plan['is_recommended'] ? 'border-color: var(--accent-highlight); box-shadow: 0 0 32px rgba(121, 80, 216, 0.14);' : '' }}">
+                    @php $r = $plan['resources'] ?? []; @endphp
+                    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; {{ !empty($plan['is_recommended']) ? 'border-color: var(--accent-highlight); box-shadow: 0 0 32px rgba(121, 80, 216, 0.14);' : '' }}">
                         <div>
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
                                 <span class="eyebrow">{{ $plan['category']['name'] ?? 'Hosting' }}</span>
-                                @if($plan['is_recommended'])
+                                @if(!empty($plan['is_recommended']))
                                     <span style="font-size:11px; padding:3px 10px; border-radius:999px; background: var(--accent-primary); color:#fff; font-weight:600;">Recommended</span>
                                 @endif
                             </div>
@@ -75,10 +77,10 @@
                                 <span style="font-size: 13px; font-weight: 400; color: var(--text-muted);">/ {{ $plan['billing_cycle'] }}</span>
                             </div>
                             <ul style="list-style:none; padding:0; margin:0 0 24px; font-size:13px; color: var(--text-muted); display:flex; flex-direction:column; gap:8px;">
-                                <li>&#10003; {{ $plan['cpu_limit'] }}% vCPU Limit</li>
-                                <li>&#10003; {{ $plan['ram_limit_mb'] }} MB RAM</li>
-                                <li>&#10003; {{ $plan['storage_limit_mb'] }} MB NVMe Storage</li>
-                                <li>&#10003; {{ $plan['database_limit'] }} Databases &middot; {{ $plan['backup_limit'] }} Backups</li>
+                                <li>&#10003; {{ $r['cpu_limit'] ?? 0 }}% vCPU Limit</li>
+                                <li>&#10003; {{ $r['ram_limit_mb'] ?? 0 }} MB RAM</li>
+                                <li>&#10003; {{ $r['storage_limit_mb'] ?? 0 }} MB NVMe Storage</li>
+                                <li>&#10003; {{ $r['database_limit'] ?? 0 }} Databases &middot; {{ $r['backup_limit'] ?? 0 }} Backups</li>
                             </ul>
                         </div>
                         <a href="{{ route('website.deploy', $plan['slug']) }}" class="btn-primary" style="text-align:center;">Deploy Now</a>
