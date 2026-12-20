@@ -139,6 +139,7 @@ class WebsiteStudioTest extends IntegrationTestCase
 
         $this->actingAs($admin)->get(route('admin.website.logs'))
             ->assertOk()
-            ->assertSee('Webhooks & Security Audit');
+            ->assertSee('Recent Webhook Events')
+            ->assertSee('Integration & Security Audit Logs');
     }
 }
