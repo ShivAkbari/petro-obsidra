@@ -259,9 +259,18 @@ class PlansAndWebsitesTest extends IntegrationTestCase
         $this->assertContains('api-exported-plan', $slugs);
 
         // Key with r_plans = NONE is denied
-        $apiKey->forceFill(['r_plans' => AdminAcl::NONE])->save();
+        $rawTokenDenied = 'test_app_token_denied_12345678901234';
+        ApiKey::forceCreate([
+            'user_id' => $admin->id,
+            'key_type' => ApiKey::TYPE_APPLICATION,
+            'identifier' => 'ptla_testident02',
+            'token' => encrypt($rawTokenDenied),
+            'memo' => 'No Plans Access',
+            'r_plans' => AdminAcl::NONE,
+        ]);
+        $this->app['auth']->forgetGuards();
         $this->withHeaders([
-            'Authorization' => 'Bearer ptla_testident01' . $rawToken,
+            'Authorization' => 'Bearer ptla_testident02' . $rawTokenDenied,
             'Accept' => 'application/json',
         ])->getJson('/api/application/plans')->assertForbidden();
     }
