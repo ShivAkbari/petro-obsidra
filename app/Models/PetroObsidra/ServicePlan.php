@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\Node;
 
 class ServicePlan extends Model
 {
@@ -30,6 +32,8 @@ class ServicePlan extends Model
 
     protected $fillable = [
         'category_id',
+        'egg_id',
+        'node_id',
         'name',
         'slug',
         'description',
@@ -51,6 +55,8 @@ class ServicePlan extends Model
 
     protected $casts = [
         'category_id' => 'integer',
+        'egg_id' => 'integer',
+        'node_id' => 'integer',
         'price_minor' => 'integer',
         'cpu_limit' => 'integer',
         'ram_limit_mb' => 'integer',
@@ -67,6 +73,16 @@ class ServicePlan extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(PlanCategory::class, 'category_id');
+    }
+
+    public function egg(): BelongsTo
+    {
+        return $this->belongsTo(Egg::class, 'egg_id');
+    }
+
+    public function node(): BelongsTo
+    {
+        return $this->belongsTo(Node::class, 'node_id');
     }
 
     public function purchases(): HasMany

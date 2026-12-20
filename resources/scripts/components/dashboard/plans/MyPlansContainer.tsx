@@ -130,7 +130,15 @@ export default () => {
                                 </div>
                             </div>
 
-                            <div className={'mt-5 flex justify-end'}>
+                            <div className={'mt-5 flex items-center justify-end gap-2.5'}>
+                                {svc.server?.uuid_short && (
+                                    <Link
+                                        to={`/server/${svc.server.uuid_short}`}
+                                        className={'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black transition-all'}
+                                    >
+                                        Open Server
+                                    </Link>
+                                )}
                                 <button
                                     type={'button'}
                                     onClick={() => setSelectedService(svc)}

@@ -103,7 +103,7 @@ class PlansController extends ClientApiController
                 'billing_cycle' => $result['purchase']->billing_cycle_snapshot,
                 'activated_at' => optional($result['purchase']->activated_at)->toIso8601String(),
             ],
-            'service' => $this->transformCustomerService($result['service']->load(['category', 'purchase'])),
+            'service' => $this->transformCustomerService($result['service']->load(['category', 'purchase', 'server'])),
         ], $result['deduplicated'] ? 200 : 201);
     }
 
@@ -160,6 +160,12 @@ class PlansController extends ClientApiController
             'billing_cycle' => $service->billing_cycle,
             'status' => $service->status,
             'provisioning_status' => $service->provisioning_status,
+            'provisioning_error' => $service->provisioning_error,
+            'server' => $service->server ? [
+                'uuid' => $service->server->uuid,
+                'uuid_short' => $service->server->uuidShort,
+                'name' => $service->server->name,
+            ] : null,
             'resource_limits' => $service->resource_limits,
             'activated_at' => optional($service->activated_at)->toIso8601String(),
             'expires_at' => optional($service->expires_at)->toIso8601String(),

@@ -57,6 +57,35 @@
     <textarea id="description" name="description" rows="3" class="form-control">{{ old('description', $plan->description ?? '') }}</textarea>
 </div>
 
+<div class="row">
+    <div class="col-md-6">
+        <div class="form-group">
+            <label for="egg_id">Provisioning Egg (Game Hosting)</label>
+            <select id="egg_id" name="egg_id" class="form-control">
+                <option value="">Auto-select first available Egg</option>
+                @foreach($eggs ?? [] as $egg)
+                    <option value="{{ $egg->id }}" {{ (string) old('egg_id', $plan->egg_id ?? '') === (string) $egg->id ? 'selected' : '' }}>
+                        {{ $egg->nest->name ?? 'Nest' }} — {{ $egg->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group">
+            <label for="node_id">Target Node (optional)</label>
+            <select id="node_id" name="node_id" class="form-control">
+                <option value="">Auto-select Node with free Allocation</option>
+                @foreach($nodes ?? [] as $node)
+                    <option value="{{ $node->id }}" {{ (string) old('node_id', $plan->node_id ?? '') === (string) $node->id ? 'selected' : '' }}>
+                        {{ $node->name }} ({{ $node->fqdn }})
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+</div>
+
 <hr>
 <h4>Resource Limits</h4>
 <div class="row">

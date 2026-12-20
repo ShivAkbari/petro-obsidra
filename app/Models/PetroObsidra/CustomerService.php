@@ -5,6 +5,7 @@ namespace Pterodactyl\Models\PetroObsidra;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
 
 class CustomerService extends Model
@@ -17,6 +18,9 @@ class CustomerService extends Model
     public const PROVISIONING_NOT_PROVISIONED = 'not_provisioned';
     public const PROVISIONING_QUEUED = 'queued';
     public const PROVISIONING_PROVISIONED = 'provisioned';
+    public const PROVISIONING_AWAITING_INFRA = 'pending_infrastructure';
+    public const PROVISIONING_PANEL_ONLY_AWAITING_WINGS = 'panel_created_awaiting_wings';
+    public const PROVISIONING_FAILED = 'failed';
 
     protected $table = 'customer_services';
 
@@ -26,10 +30,12 @@ class CustomerService extends Model
         'plan_id',
         'category_id',
         'purchase_id',
+        'server_id',
         'plan_name',
         'billing_cycle',
         'status',
         'provisioning_status',
+        'provisioning_error',
         'resource_limits',
         'activated_at',
         'expires_at',
@@ -40,6 +46,7 @@ class CustomerService extends Model
         'plan_id' => 'integer',
         'category_id' => 'integer',
         'purchase_id' => 'integer',
+        'server_id' => 'integer',
         'resource_limits' => 'array',
         'activated_at' => 'datetime',
         'expires_at' => 'datetime',
@@ -63,6 +70,11 @@ class CustomerService extends Model
     public function purchase(): BelongsTo
     {
         return $this->belongsTo(PlanPurchase::class, 'purchase_id');
+    }
+
+    public function server(): BelongsTo
+    {
+        return $this->belongsTo(Server::class, 'server_id');
     }
 
     public function isExpired(): bool

@@ -14,8 +14,10 @@ use RuntimeException;
 
 class PlanPurchaseService
 {
-    public function __construct(private AuditLogger $audit)
-    {
+    public function __construct(
+        private AuditLogger $audit,
+        private PlanServerProvisioner $provisioner
+    ) {
     }
 
     /**
@@ -38,7 +40,7 @@ class PlanPurchaseService
             throw new RuntimeException('You are not authorized to activate a private plan.');
         }
 
-        return DB::transaction(function () use ($user, $plan, $idempotencyKey, $metadata) {
+        $result = DB::transaction(function () use ($user, $plan, $idempotencyKey, $metadata) {
             if ($idempotencyKey !== null && $idempotencyKey !== '') {
                 $existingPurchase = PlanPurchase::query()
                     ->where('idempotency_key', $idempotencyKey)
@@ -111,5 +113,11 @@ class PlanPurchaseService
                 'deduplicated' => false,
             ];
         });
+
+        if (!$result['deduplicated'] && $result['service'] !== null) {
+            $result['service'] = $this->provisioner->provisionForService($result['service'], $user, $plan);
+        }
+
+        return $result;
     }
 }

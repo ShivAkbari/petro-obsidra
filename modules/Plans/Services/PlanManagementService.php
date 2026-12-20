@@ -104,6 +104,12 @@ class PlanManagementService
 
         return [
             'category_id' => (int) ($data['category_id'] ?? $existing?->category_id),
+            'egg_id' => array_key_exists('egg_id', $data)
+                ? ($data['egg_id'] ? (int) $data['egg_id'] : null)
+                : $existing?->egg_id,
+            'node_id' => array_key_exists('node_id', $data)
+                ? ($data['node_id'] ? (int) $data['node_id'] : null)
+                : $existing?->node_id,
             'name' => $data['name'] ?? $existing?->name,
             'slug' => Str::slug($data['slug'] ?? ($data['name'] ?? $existing?->slug ?? '')),
             'description' => $data['description'] ?? $existing?->description,

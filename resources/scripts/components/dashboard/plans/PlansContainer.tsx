@@ -19,6 +19,7 @@ export default () => {
     const [error, setError] = useState<string | null>(null);
     const [activatingSlug, setActivatingSlug] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [provisionedServerUrl, setProvisionedServerUrl] = useState<string | null>(null);
     const [detailPlan, setDetailPlan] = useState<ServicePlan | null>(null);
 
     const loadPlans = async (cat: string, q: string) => {
@@ -51,10 +52,16 @@ export default () => {
         setActivatingSlug(plan.slug);
         setError(null);
         setSuccessMessage(null);
+        setProvisionedServerUrl(null);
         try {
             const idempotencyKey = `web-${plan.slug}-${Date.now()}`;
             const res = await purchasePlanDirect(plan.slug, idempotencyKey);
-            setSuccessMessage(`${res.message} "${plan.name}" is now active in My Plans.`);
+            if (res.service?.server?.uuid_short) {
+                setSuccessMessage(`${res.message} Server "${res.service.server.name}" has been created in your panel.`);
+                setProvisionedServerUrl(`/server/${res.service.server.uuid_short}`);
+            } else {
+                setSuccessMessage(`${res.message} "${plan.name}" is now active in My Plans.`);
+            }
             setDetailPlan(null);
         } catch (err) {
             setError(`Could not activate "${plan.name}". Please verify the plan is still active.`);
@@ -99,9 +106,16 @@ export default () => {
             {successMessage && (
                 <div className={'mb-6 p-4 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-400 flex items-center justify-between'}>
                     <span className={'text-sm'}>{successMessage}</span>
-                    <Link to={'/my-plans'} className={'text-xs font-semibold uppercase tracking-wider text-neutral-100 underline ml-4'}>
-                        Go to My Plans
-                    </Link>
+                    <div className={'flex items-center gap-4 ml-4'}>
+                        {provisionedServerUrl && (
+                            <Link to={provisionedServerUrl} className={'text-xs font-semibold uppercase tracking-wider text-violet-300 underline'}>
+                                Open Server
+                            </Link>
+                        )}
+                        <Link to={'/my-plans'} className={'text-xs font-semibold uppercase tracking-wider text-neutral-100 underline'}>
+                            Go to My Plans
+                        </Link>
+                    </div>
                 </div>
             )}
 

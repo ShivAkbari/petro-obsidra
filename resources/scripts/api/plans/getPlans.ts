@@ -39,6 +39,12 @@ export interface CustomerService {
     billing_cycle: string;
     status: 'active' | 'expired' | 'suspended' | 'cancelled';
     provisioning_status: string;
+    provisioning_error?: string | null;
+    server?: {
+        uuid: string;
+        uuid_short: string;
+        name: string;
+    } | null;
     resource_limits: PlanResources;
     activated_at: string;
     expires_at: string | null;

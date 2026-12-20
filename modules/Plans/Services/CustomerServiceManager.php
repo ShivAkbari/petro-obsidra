@@ -25,7 +25,12 @@ class CustomerServiceManager
         $this->syncExpiredServicesForUser($user);
 
         return CustomerService::query()
-            ->with(['category:id,name,slug,icon', 'plan:id,name,slug,description,price_minor,currency', 'purchase:id,purchase_uuid,payment_method,price_minor_snapshot,currency_snapshot'])
+            ->with([
+                'category:id,name,slug,icon',
+                'plan:id,name,slug,description,price_minor,currency',
+                'purchase:id,purchase_uuid,payment_method,price_minor_snapshot,currency_snapshot',
+                'server:id,uuid,uuidShort,name',
+            ])
             ->where('user_id', $user->id)
             ->orderByDesc('activated_at')
             ->get();
@@ -36,7 +41,12 @@ class CustomerServiceManager
         $this->syncExpiredServicesForUser($user);
 
         return CustomerService::query()
-            ->with(['category:id,name,slug,icon', 'plan:id,name,slug,description,price_minor,currency', 'purchase:id,purchase_uuid,payment_method,price_minor_snapshot,currency_snapshot'])
+            ->with([
+                'category:id,name,slug,icon',
+                'plan:id,name,slug,description,price_minor,currency',
+                'purchase:id,purchase_uuid,payment_method,price_minor_snapshot,currency_snapshot',
+                'server:id,uuid,uuidShort,name',
+            ])
             ->where('user_id', $user->id)
             ->where('service_uuid', $serviceUuid)
             ->firstOrFail();

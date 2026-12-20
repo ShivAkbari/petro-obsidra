@@ -4,10 +4,15 @@ namespace Pterodactyl\Tests\Feature\PetroObsidra;
 
 use Laravel\Sanctum\Sanctum;
 use PetroObsidra\Modules\Plans\Services\CustomerServiceManager;
+use Pterodactyl\Models\Allocation;
+use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\Location;
+use Pterodactyl\Models\Node;
 use Pterodactyl\Models\PetroObsidra\CustomerService;
 use Pterodactyl\Models\PetroObsidra\PlanCategory;
 use Pterodactyl\Models\PetroObsidra\PlanPurchase;
 use Pterodactyl\Models\PetroObsidra\ServicePlan;
+use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
 use Pterodactyl\Tests\Integration\IntegrationTestCase;
 
@@ -157,5 +162,73 @@ class PlansAndWebsitesTest extends IntegrationTestCase
             CustomerService::STATUS_EXPIRED,
             CustomerService::query()->where('service_uuid', $serviceUuid)->value('status')
         );
+    }
+
+    public function testActivatingGameHostingPlanCreatesServerWithExactPlanResources(): void
+    {
+        config()->set('petro_obsidra.plans.allow_panel_only_server', true);
+
+        $category = PlanCategory::query()->where('slug', 'game-hosting')->firstOrFail();
+        $egg = Egg::query()->firstOrFail();
+        $location = Location::create(['short' => 'obs-1', 'long' => 'Obsidian Lab']);
+        $node = Node::create([
+            'public' => true,
+            'name' => 'Obsidian-Node-01',
+            'location_id' => $location->id,
+            'fqdn' => 'node1.obsidra.local',
+            'scheme' => 'http',
+            'behind_proxy' => false,
+            'memory' => 32768,
+            'memory_overallocate' => 0,
+            'disk' => 102400,
+            'disk_overallocate' => 0,
+            'upload_size' => 100,
+            'daemon_token_id' => str_repeat('a', 16),
+            'daemon_token' => encrypt(str_repeat('b', 64)),
+            'daemonListen' => 8080,
+            'daemonSFTP' => 2022,
+            'daemonBase' => '/var/lib/pterodactyl/volumes',
+            'maintenance_mode' => false,
+        ]);
+        Allocation::create([
+            'node_id' => $node->id,
+            'ip' => '127.0.0.1',
+            'port' => 25565,
+        ]);
+
+        $plan = ServicePlan::create([
+            'category_id' => $category->id,
+            'egg_id' => $egg->id,
+            'node_id' => $node->id,
+            'name' => 'Obsidian 4GB',
+            'slug' => 'obsidian-4gb',
+            'price_minor' => 1200,
+            'currency' => 'USD',
+            'billing_cycle' => 'monthly',
+            'cpu_limit' => 250,
+            'ram_limit_mb' => 4096,
+            'storage_limit_mb' => 20480,
+            'bandwidth_limit_mb' => 102400,
+            'database_limit' => 3,
+            'backup_limit' => 4,
+            'server_limit' => 1,
+            'visibility' => 'public',
+            'is_active' => true,
+        ]);
+
+        $customer = User::factory()->create(['root_admin' => false]);
+        Sanctum::actingAs($customer, ['*']);
+
+        $res = $this->postJson('/api/client/plans/obsidian-4gb/purchase')->assertCreated();
+        $serverUuid = $res->json('service.server.uuid');
+        $this->assertNotEmpty($serverUuid);
+
+        $server = Server::query()->where('uuid', $serverUuid)->firstOrFail();
+        $this->assertSame($customer->id, $server->owner_id);
+        $this->assertSame(4096, $server->memory);
+        $this->assertSame(250, $server->cpu);
+        $this->assertSame(20480, $server->disk);
+        $this->assertSame(3, $server->database_limit);
+        $this->assertSame(4, $server->backup_limit);
     }
 }

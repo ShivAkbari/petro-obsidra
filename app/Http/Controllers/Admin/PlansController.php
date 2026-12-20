@@ -9,6 +9,8 @@ use Illuminate\View\View;
 use PetroObsidra\Modules\Plans\Services\PlanManagementService;
 use Prologue\Alerts\Facades\Alert;
 use Pterodactyl\Http\Controllers\Controller;
+use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\Node;
 use Pterodactyl\Models\PetroObsidra\PlanCategory;
 use Pterodactyl\Models\PetroObsidra\ServicePlan;
 use Throwable;
@@ -58,6 +60,8 @@ class PlansController extends Controller
     {
         return view('admin.plans.new', [
             'categories' => PlanCategory::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'eggs' => Egg::query()->with('nest')->orderBy('name')->get(),
+            'nodes' => Node::query()->orderBy('name')->get(),
             'billingCycles' => ServicePlan::BILLING_CYCLES,
         ]);
     }
@@ -77,6 +81,8 @@ class PlansController extends Controller
         return view('admin.plans.edit', [
             'plan' => $plan->load('category'),
             'categories' => PlanCategory::query()->orderBy('sort_order')->get(),
+            'eggs' => Egg::query()->with('nest')->orderBy('name')->get(),
+            'nodes' => Node::query()->orderBy('name')->get(),
             'billingCycles' => ServicePlan::BILLING_CYCLES,
         ]);
     }
@@ -134,6 +140,8 @@ class PlansController extends Controller
     {
         return $request->validate([
             'category_id' => 'required|integer|exists:plan_categories,id',
+            'egg_id' => 'nullable|integer|exists:eggs,id',
+            'node_id' => 'nullable|integer|exists:nodes,id',
             'name' => 'required|string|max:150',
             'slug' => [
                 'nullable',
