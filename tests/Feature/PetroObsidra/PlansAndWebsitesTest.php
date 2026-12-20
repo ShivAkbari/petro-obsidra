@@ -317,6 +317,10 @@ class PlansAndWebsitesTest extends IntegrationTestCase
         $rzp = IntegrationConfiguration::query()->where('integration_key', 'razorpay')->firstOrFail();
         $cf = IntegrationConfiguration::query()->where('integration_key', 'cashfree')->firstOrFail();
 
+        // Enabling Cashfree automatically disabled Razorpay (single active gateway)
+        $this->assertFalse($rzp->is_enabled);
+        $this->assertTrue($cf->is_enabled);
+
         $this->assertStringNotContainsString('rzp_super_secret_value_999', (string) $rzp->encrypted_config);
         $this->assertStringNotContainsString('cf_super_secret_key_777', (string) $cf->encrypted_config);
         $this->assertSame('rzp_super_secret_value_999', $rzp->getConfig()['key_secret']);

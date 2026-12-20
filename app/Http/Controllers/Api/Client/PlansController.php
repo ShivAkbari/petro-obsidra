@@ -60,6 +60,7 @@ class PlansController extends ClientApiController
         return response()->json([
             'categories' => $categories,
             'plans' => $plans->map(fn (ServicePlan $plan) => $this->transformPlan($plan))->values(),
+            'active_gateway' => $this->gateways->getActiveGateway(),
             'payment_gateways' => $this->gateways->getEnabledCustomerGateways(),
         ]);
     }
@@ -67,8 +68,13 @@ class PlansController extends ClientApiController
     public function checkout(Request $request, string $slug): JsonResponse
     {
         $validated = $request->validate([
-            'gateway' => 'required|string|in:razorpay,cashfree',
+            'gateway' => 'nullable|string|in:razorpay,cashfree',
         ]);
+
+        $gateway = $validated['gateway'] ?? ($this->gateways->getActiveGateway()['key'] ?? '');
+        if ($gateway === '') {
+            return response()->json(['error' => 'No payment gateway is configured by the administrator.'], 422);
+        }
 
         $plan = ServicePlan::query()
             ->visibleToCustomer()
@@ -76,14 +82,16 @@ class PlansController extends ClientApiController
             ->firstOrFail();
 
         $receipt = 'petro_' . Str::uuid();
-        if ($validated['gateway'] === 'razorpay') {
+        if ($gateway === 'razorpay') {
             $order = $this->razorpay->createOrder($receipt, (int) $plan->price_minor, $plan->currency);
 
             return response()->json([
                 'gateway' => 'razorpay',
+                'key_id' => $order['key_id'] ?? null,
                 'order_id' => $order['id'] ?? null,
                 'amount_minor' => $plan->price_minor,
                 'currency' => $plan->currency,
+                'plan_name' => $plan->name,
             ]);
         }
 
@@ -119,7 +127,7 @@ class PlansController extends ClientApiController
     public function purchase(Request $request, string $slug): JsonResponse
     {
         $validated = $request->validate([
-            'gateway' => 'required|string|in:razorpay,cashfree,manual_test_activation',
+            'gateway' => 'nullable|string|in:razorpay,cashfree,manual_test_activation',
             'idempotency_key' => 'nullable|string|max:128',
             'razorpay_order_id' => 'nullable|string|max:128',
             'razorpay_payment_id' => 'nullable|string|max:128',
@@ -133,7 +141,12 @@ class PlansController extends ClientApiController
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $gateway = $validated['gateway'];
+        $activeGateway = $this->gateways->getActiveGateway();
+        $gateway = $validated['gateway'] ?? ($activeGateway['key'] ?? '');
+        if ($gateway === '') {
+            return response()->json(['error' => 'No payment gateway is configured by the administrator.'], 422);
+        }
+
         $enabledSystemGateways = collect($this->gateways->getEnabledCustomerGateways())
             ->pluck('key')
             ->all();

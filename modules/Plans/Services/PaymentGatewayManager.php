@@ -38,6 +38,14 @@ class PaymentGatewayManager
         $record->last_verified_at = now();
         $record->save();
 
+        // Only one payment gateway may be active at a time
+        if ($isEnabled) {
+            IntegrationConfiguration::query()
+                ->whereIn('integration_key', array_keys(self::GATEWAYS))
+                ->where('integration_key', '!=', $gatewayKey)
+                ->update(['is_enabled' => false]);
+        }
+
         return $record;
     }
 
@@ -91,6 +99,13 @@ class PaymentGatewayManager
         }
 
         return $enabled;
+    }
+
+    public function getActiveGateway(): ?array
+    {
+        $enabled = $this->getEnabledCustomerGateways();
+
+        return $enabled[0] ?? null;
     }
 
     private function mask(string $value): ?string

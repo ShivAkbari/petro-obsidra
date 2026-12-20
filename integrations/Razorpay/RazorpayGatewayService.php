@@ -50,7 +50,10 @@ class RazorpayGatewayService
             'timeout' => 15,
         ]);
 
-        return json_decode((string) $res->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $data = json_decode((string) $res->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $data['key_id'] = $keyId;
+
+        return $data;
     }
 
     public function verifyPaymentSignature(string $orderId, string $paymentId, string $signature): bool

@@ -2,7 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import Spinner from '@/components/elements/Spinner';
-import { createGatewayCheckout, getPlans, PlanCategory, purchasePlanDirect, ServicePlan } from '@/api/plans/getPlans';
+import {
+    ActiveGateway,
+    createGatewayCheckout,
+    getPlans,
+    PlanCategory,
+    purchasePlanDirect,
+    ServicePlan,
+} from '@/api/plans/getPlans';
 
 const IconArrowRight = () => (
     <svg className={'w-3.5 h-3.5'} viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={'2'}>
@@ -37,9 +44,7 @@ const IconCube = () => (
         <path
             strokeLinecap={'round'}
             strokeLinejoin={'round'}
-            d={
-                'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'
-            }
+            d={'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'}
         />
     </svg>
 );
@@ -49,6 +54,20 @@ const IconTimes = () => (
     </svg>
 );
 
+const loadRazorpayScript = (): Promise<boolean> => {
+    return new Promise((resolve) => {
+        if ((window as unknown as { Razorpay?: unknown }).Razorpay) {
+            resolve(true);
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+    });
+};
+
 const formatMb = (mb: number) => (mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`);
 
 const formatCycle = (cycle: string) => cycle.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -56,12 +75,12 @@ const formatCycle = (cycle: string) => cycle.replace('_', ' ').replace(/\b\w/g, 
 export default () => {
     const [categories, setCategories] = useState<PlanCategory[]>([]);
     const [plans, setPlans] = useState<ServicePlan[]>([]);
+    const [activeGateway, setActiveGateway] = useState<ActiveGateway | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<string>('');
     const [search, setSearch] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [activatingSlug, setActivatingSlug] = useState<string | null>(null);
-    const [selectedGateways, setSelectedGateways] = useState<Record<string, string>>({});
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [provisionedServerUrl, setProvisionedServerUrl] = useState<string | null>(null);
     const [detailPlan, setDetailPlan] = useState<ServicePlan | null>(null);
@@ -76,6 +95,7 @@ export default () => {
             });
             setCategories(res.categories);
             setPlans(res.plans);
+            setActiveGateway(res.active_gateway);
         } catch (err) {
             setError('Failed to load available plans. Please try again.');
         } finally {
@@ -92,10 +112,21 @@ export default () => {
         loadPlans(selectedCategory, search);
     };
 
+    const resolveGatewayForPlan = (plan: ServicePlan): string | null => {
+        const list = plan.available_gateways || [];
+        if (activeGateway && (list.length === 0 || list.includes(activeGateway.key))) {
+            return activeGateway.key;
+        }
+        if (list.length > 0) {
+            return list[0];
+        }
+        return activeGateway?.key || null;
+    };
+
     const handlePurchase = async (plan: ServicePlan) => {
-        const gateway = selectedGateways[plan.slug] || '';
+        const gateway = resolveGatewayForPlan(plan);
         if (!gateway) {
-            setError(`Please select a payment gateway for "${plan.name}" before purchasing.`);
+            setError('No payment gateway is configured by the administrator.');
             return;
         }
 
@@ -104,28 +135,83 @@ export default () => {
         setSuccessMessage(null);
         setProvisionedServerUrl(null);
         try {
-            if (gateway === 'razorpay' || gateway === 'cashfree') {
-                const checkout = await createGatewayCheckout(plan.slug, gateway);
+            if (gateway === 'razorpay') {
+                const checkout = await createGatewayCheckout(plan.slug, 'razorpay');
+                const loaded = await loadRazorpayScript();
+                if (!loaded || !checkout.key_id || !checkout.order_id) {
+                    setError('Unable to load Razorpay checkout. Please verify Razorpay API keys.');
+                    return;
+                }
+
+                const RazorpayCtor = (
+                    window as unknown as {
+                        Razorpay: new (opts: Record<string, unknown>) => { open: () => void };
+                    }
+                ).Razorpay;
+
+                const rzp = new RazorpayCtor({
+                    key: checkout.key_id,
+                    amount: checkout.amount_minor,
+                    currency: checkout.currency,
+                    name: 'Petro-OBSIDRA',
+                    description: plan.name,
+                    order_id: checkout.order_id,
+                    theme: { color: '#7950D8' },
+                    handler: async (paymentResp: {
+                        razorpay_order_id: string;
+                        razorpay_payment_id: string;
+                        razorpay_signature: string;
+                    }) => {
+                        try {
+                            const res = await purchasePlanDirect(plan.slug, {
+                                gateway: 'razorpay',
+                                idempotency_key: `rzp-${paymentResp.razorpay_payment_id}`,
+                                razorpay_order_id: paymentResp.razorpay_order_id,
+                                razorpay_payment_id: paymentResp.razorpay_payment_id,
+                                razorpay_signature: paymentResp.razorpay_signature,
+                            });
+                            if (res.service?.server?.uuid_short) {
+                                setSuccessMessage(
+                                    `${res.message} Server "${res.service.server.name}" has been created in your panel.`
+                                );
+                                setProvisionedServerUrl(`/server/${res.service.server.uuid_short}`);
+                            } else {
+                                setSuccessMessage(`${res.message} "${plan.name}" is now active in My Plans.`);
+                            }
+                            setDetailPlan(null);
+                        } catch {
+                            setError('Payment verification failed. Please contact support.');
+                        }
+                    },
+                });
+                rzp.open();
+                return;
+            }
+
+            if (gateway === 'cashfree') {
+                const checkout = await createGatewayCheckout(plan.slug, 'cashfree');
                 setSuccessMessage(
-                    `${gateway.toUpperCase()} order created (${
-                        checkout.order_id
-                    }). Complete payment in gateway checkout to activate.`
+                    `Cashfree order created (${checkout.order_id}). Complete payment in Cashfree checkout to activate.`
                 );
                 setDetailPlan(null);
                 return;
             }
 
-            const idempotencyKey = `web-${plan.slug}-${Date.now()}`;
-            const res = await purchasePlanDirect(plan.slug, gateway, idempotencyKey);
+            const res = await purchasePlanDirect(plan.slug, {
+                gateway,
+                idempotency_key: `web-${plan.slug}-${Date.now()}`,
+            });
             if (res.service?.server?.uuid_short) {
-                setSuccessMessage(`${res.message} Server "${res.service.server.name}" has been created in your panel.`);
+                setSuccessMessage(
+                    `${res.message} Server "${res.service.server.name}" has been created in your panel.`
+                );
                 setProvisionedServerUrl(`/server/${res.service.server.uuid_short}`);
             } else {
                 setSuccessMessage(`${res.message} "${plan.name}" is now active in My Plans.`);
             }
             setDetailPlan(null);
         } catch (err) {
-            setError(`Could not process "${plan.name}" with gateway "${gateway}".`);
+            setError(`Could not open ${gateway.toUpperCase()} checkout for "${plan.name}".`);
         } finally {
             setActivatingSlug(null);
         }
@@ -150,7 +236,9 @@ export default () => {
                         Simple plans. <span className={'text-violet-400'}>Powerful infrastructure.</span>
                     </h1>
                     <p className={'text-sm text-neutral-300 mt-2 max-w-2xl'}>
-                        Select a plan to activate directly in your OBSIDRA account (development test activation).
+                        {activeGateway
+                            ? `Select a plan to purchase directly via ${activeGateway.name}.`
+                            : 'Select a plan to activate directly in your OBSIDRA account.'}
                     </p>
                 </div>
                 <Link
@@ -259,167 +347,128 @@ export default () => {
                 </div>
             ) : (
                 <div className={'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch'}>
-                    {plans.map((plan) => (
-                        <article
-                            key={plan.id}
-                            className={
-                                'obsidian-card rounded-xl p-7 flex flex-col justify-between gap-7 hover:border-violet-500/60 transition-all'
-                            }
-                        >
-                            <div>
-                                <div className={'flex items-center justify-between gap-2 mb-3'}>
-                                    <span className={'font-mono text-2xs uppercase tracking-widest text-neutral-300'}>
-                                        {plan.category?.name || 'Service'}
-                                    </span>
-                                    <span
-                                        className={
-                                            'rounded-full px-2.5 py-0.5 text-2xs font-medium bg-violet-900 text-neutral-200 border border-obsidian-outline'
-                                        }
-                                    >
-                                        {formatCycle(plan.billing_cycle)}
-                                    </span>
-                                </div>
-
-                                <h2 className={'text-xl font-header font-semibold text-neutral-100'}>{plan.name}</h2>
-                                {plan.description && (
-                                    <p className={'text-xs text-neutral-300 mt-2 leading-relaxed'}>
-                                        {plan.description}
-                                    </p>
-                                )}
-
-                                <div className={'mt-5 pb-5 border-b border-obsidian-border flex items-baseline gap-2'}>
-                                    <span className={'font-mono text-3xl font-medium text-neutral-100'}>
-                                        {plan.formatted_price}
-                                    </span>
-                                    <span className={'text-xs text-neutral-300'}>
-                                        / {formatCycle(plan.billing_cycle)}
-                                    </span>
-                                </div>
-
-                                <div className={'mt-5 space-y-2.5 text-xs text-neutral-300'}>
-                                    <div>
-                                        <div className={'flex justify-between mb-1'}>
-                                            <span>CPU Allocation</span>
-                                            <span className={'font-mono text-neutral-100'}>
-                                                {plan.resources.cpu_limit}%
-                                            </span>
-                                        </div>
-                                        <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
-                                            <div
-                                                className={'h-full bg-violet-500 rounded-full'}
-                                                style={{
-                                                    width: `${Math.min(
-                                                        100,
-                                                        (plan.resources.cpu_limit / maxSpecs.cpu) * 100
-                                                    )}%`,
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div className={'flex justify-between mb-1'}>
-                                            <span>Memory</span>
-                                            <span className={'font-mono text-neutral-100'}>
-                                                {formatMb(plan.resources.ram_limit_mb)}
-                                            </span>
-                                        </div>
-                                        <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
-                                            <div
-                                                className={'h-full bg-violet-500 rounded-full'}
-                                                style={{
-                                                    width: `${Math.min(
-                                                        100,
-                                                        (plan.resources.ram_limit_mb / maxSpecs.ram) * 100
-                                                    )}%`,
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div className={'flex justify-between mb-1'}>
-                                            <span>Storage</span>
-                                            <span className={'font-mono text-neutral-100'}>
-                                                {formatMb(plan.resources.storage_limit_mb)}
-                                            </span>
-                                        </div>
-                                        <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
-                                            <div
-                                                className={'h-full bg-violet-500 rounded-full'}
-                                                style={{
-                                                    width: `${Math.min(
-                                                        100,
-                                                        (plan.resources.storage_limit_mb / maxSpecs.disk) * 100
-                                                    )}%`,
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className={'pt-2 grid grid-cols-2 gap-2 text-2xs text-neutral-300 font-mono'}>
-                                        <span>BW: {formatMb(plan.resources.bandwidth_limit_mb)}</span>
-                                        <span>Servers: {plan.resources.server_limit}</span>
-                                        <span>DBs: {plan.resources.database_limit}</span>
-                                        <span>Backups: {plan.resources.backup_limit}</span>
-                                    </div>
-                                </div>
-
-                                {plan.resources.features.length > 0 && (
-                                    <ul className={'mt-5 pt-5 border-t border-obsidian-border space-y-2.5'}>
-                                        {plan.resources.features.map((feat, idx) => (
-                                            <li
-                                                key={idx}
-                                                className={'text-xs text-neutral-300 flex items-center gap-2.5'}
-                                            >
-                                                <IconCheck />
-                                                <span>{feat}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
-
-                            <div className={'space-y-3'}>
+                    {plans.map((plan) => {
+                        const gw = resolveGatewayForPlan(plan);
+                        return (
+                            <article
+                                key={plan.id}
+                                className={
+                                    'obsidian-card rounded-xl p-7 flex flex-col justify-between gap-7 hover:border-violet-500/60 transition-all'
+                                }
+                            >
                                 <div>
-                                    <label
-                                        className={
-                                            'block text-2xs font-mono uppercase tracking-wider text-neutral-300 mb-1'
-                                        }
-                                    >
-                                        Payment Gateway
-                                    </label>
-                                    {plan.available_gateways.length === 0 ? (
-                                        <div
+                                    <div className={'flex items-center justify-between gap-2 mb-3'}>
+                                        <span className={'font-mono text-2xs uppercase tracking-widest text-neutral-300'}>
+                                            {plan.category?.name || 'Service'}
+                                        </span>
+                                        <span
                                             className={
-                                                'px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-400'
+                                                'rounded-full px-2.5 py-0.5 text-2xs font-medium bg-violet-900 text-neutral-200 border border-obsidian-outline'
                                             }
                                         >
-                                            No payment gateway configured
+                                            {formatCycle(plan.billing_cycle)}
+                                        </span>
+                                    </div>
+
+                                    <h2 className={'text-xl font-header font-semibold text-neutral-100'}>
+                                        {plan.name}
+                                    </h2>
+                                    {plan.description && (
+                                        <p className={'text-xs text-neutral-300 mt-2 leading-relaxed'}>
+                                            {plan.description}
+                                        </p>
+                                    )}
+
+                                    <div className={'mt-5 pb-5 border-b border-obsidian-border flex items-baseline gap-2'}>
+                                        <span className={'font-mono text-3xl font-medium text-neutral-100'}>
+                                            {plan.formatted_price}
+                                        </span>
+                                        <span className={'text-xs text-neutral-300'}>
+                                            / {formatCycle(plan.billing_cycle)}
+                                        </span>
+                                    </div>
+
+                                    <div className={'mt-5 space-y-2.5 text-xs text-neutral-300'}>
+                                        <div>
+                                            <div className={'flex justify-between mb-1'}>
+                                                <span>CPU Allocation</span>
+                                                <span className={'font-mono text-neutral-100'}>
+                                                    {plan.resources.cpu_limit}%
+                                                </span>
+                                            </div>
+                                            <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
+                                                <div
+                                                    className={'h-full bg-violet-500 rounded-full'}
+                                                    style={{
+                                                        width: `${Math.min(
+                                                            100,
+                                                            (plan.resources.cpu_limit / maxSpecs.cpu) * 100
+                                                        )}%`,
+                                                    }}
+                                                />
+                                            </div>
                                         </div>
-                                    ) : (
-                                        <select
-                                            value={selectedGateways[plan.slug] || ''}
-                                            onChange={(e) =>
-                                                setSelectedGateways((prev) => ({
-                                                    ...prev,
-                                                    [plan.slug]: e.target.value,
-                                                }))
-                                            }
-                                            className={
-                                                'w-full px-3 py-2 rounded-lg bg-black border border-obsidian-border text-xs text-neutral-100 focus:border-violet-500'
-                                            }
-                                        >
-                                            <option value={''}>Select gateway...</option>
-                                            {plan.available_gateways.map((gw) => (
-                                                <option key={gw} value={gw}>
-                                                    {gw === 'razorpay'
-                                                        ? 'Razorpay'
-                                                        : gw === 'cashfree'
-                                                        ? 'Cashfree'
-                                                        : 'Manual Test Activation'}
-                                                </option>
+                                        <div>
+                                            <div className={'flex justify-between mb-1'}>
+                                                <span>Memory</span>
+                                                <span className={'font-mono text-neutral-100'}>
+                                                    {formatMb(plan.resources.ram_limit_mb)}
+                                                </span>
+                                            </div>
+                                            <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
+                                                <div
+                                                    className={'h-full bg-violet-500 rounded-full'}
+                                                    style={{
+                                                        width: `${Math.min(
+                                                            100,
+                                                            (plan.resources.ram_limit_mb / maxSpecs.ram) * 100
+                                                        )}%`,
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className={'flex justify-between mb-1'}>
+                                                <span>Storage</span>
+                                                <span className={'font-mono text-neutral-100'}>
+                                                    {formatMb(plan.resources.storage_limit_mb)}
+                                                </span>
+                                            </div>
+                                            <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
+                                                <div
+                                                    className={'h-full bg-violet-500 rounded-full'}
+                                                    style={{
+                                                        width: `${Math.min(
+                                                            100,
+                                                            (plan.resources.storage_limit_mb / maxSpecs.disk) * 100
+                                                        )}%`,
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className={'pt-2 grid grid-cols-2 gap-2 text-2xs text-neutral-300 font-mono'}>
+                                            <span>BW: {formatMb(plan.resources.bandwidth_limit_mb)}</span>
+                                            <span>Servers: {plan.resources.server_limit}</span>
+                                            <span>DBs: {plan.resources.database_limit}</span>
+                                            <span>Backups: {plan.resources.backup_limit}</span>
+                                        </div>
+                                    </div>
+
+                                    {(plan.resources.features || []).length > 0 && (
+                                        <ul className={'mt-5 pt-5 border-t border-obsidian-border space-y-2.5'}>
+                                            {(plan.resources.features || []).map((feat, idx) => (
+                                                <li
+                                                    key={idx}
+                                                    className={'text-xs text-neutral-300 flex items-center gap-2.5'}
+                                                >
+                                                    <IconCheck />
+                                                    <span>{feat}</span>
+                                                </li>
                                             ))}
-                                        </select>
+                                        </ul>
                                     )}
                                 </div>
+
                                 <div className={'flex items-center gap-2.5'}>
                                     <button
                                         type={'button'}
@@ -432,18 +481,26 @@ export default () => {
                                     </button>
                                     <button
                                         type={'button'}
-                                        disabled={activatingSlug === plan.slug || !selectedGateways[plan.slug]}
+                                        disabled={activatingSlug === plan.slug || !gw}
                                         onClick={() => handlePurchase(plan)}
                                         className={
                                             'flex-1 px-4 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'
                                         }
                                     >
-                                        {activatingSlug === plan.slug ? 'Processing...' : 'Purchase / Activate'}
+                                        {!gw
+                                            ? 'No Gateway Configured'
+                                            : activatingSlug === plan.slug
+                                            ? 'Opening Checkout...'
+                                            : gw === 'razorpay'
+                                            ? 'Pay with Razorpay'
+                                            : gw === 'cashfree'
+                                            ? 'Pay with Cashfree'
+                                            : 'Activate Plan'}
                                     </button>
                                 </div>
-                            </div>
-                        </article>
-                    ))}
+                            </article>
+                        );
+                    })}
                 </div>
             )}
 
@@ -524,13 +581,13 @@ export default () => {
                             </button>
                             <button
                                 type={'button'}
-                                disabled={activatingSlug === detailPlan.slug || !selectedGateways[detailPlan.slug]}
+                                disabled={activatingSlug === detailPlan.slug || !resolveGatewayForPlan(detailPlan)}
                                 onClick={() => handlePurchase(detailPlan)}
                                 className={
                                     'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 text-xs font-semibold text-black'
                                 }
                             >
-                                {activatingSlug === detailPlan.slug ? 'Processing...' : 'Confirm Purchase'}
+                                {activatingSlug === detailPlan.slug ? 'Opening Checkout...' : 'Proceed to Payment'}
                             </button>
                         </div>
                     </div>
