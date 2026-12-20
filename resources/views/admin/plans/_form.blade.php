@@ -130,13 +130,11 @@
     </div>
     <div class="col-md-4">
         <div class="form-group">
-            <label>Status</label>
-            <div class="checkbox">
-                <label>
-                    <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', $plan->is_active ?? true) ? 'checked' : '' }}>
-                    Active (available for activation)
-                </label>
+            <label for="pIsActive">Status</label>
+            <div class="checkbox checkbox-primary no-margin-bottom">
+                <input type="hidden" name="is_active" value="0">
+                <input id="pIsActive" type="checkbox" name="is_active" value="1" {{ old('is_active', $plan->is_active ?? true) ? 'checked' : '' }}>
+                <label for="pIsActive" class="strong">Active (available for activation)</label>
             </div>
         </div>
     </div>
