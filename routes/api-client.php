@@ -31,6 +31,9 @@ Route::prefix('/my-plans')->group(function () {
     Route::get('/{serviceUuid}', [Client\PlansController::class, 'myPlanDetail'])->name('api:client.my-plans.show');
 });
 
+Route::get('/theme', [Client\ThemeController::class, 'index'])->name('api:client.theme.index');
+Route::put('/theme', [Client\ThemeController::class, 'update'])->name('api:client.theme.update');
+
 Route::prefix('/account')->middleware(AccountSubject::class)->group(function () {
     Route::prefix('/')->withoutMiddleware(RequireTwoFactorAuthentication::class)->group(function () {
         Route::get('/', [Client\AccountController::class, 'index'])->name('api:client.account');

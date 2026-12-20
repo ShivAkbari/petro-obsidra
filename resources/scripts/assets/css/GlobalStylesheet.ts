@@ -3,28 +3,32 @@ import { createGlobalStyle } from 'styled-components/macro';
 
 export default createGlobalStyle`
     body {
-        ${tw`font-sans bg-black text-neutral-100 antialiased`};
-        background-color: #030305;
-        color: #F5F3FA;
+        ${tw`font-sans antialiased`};
+        background-color: var(--obs-bg-primary, #020202);
+        color: var(--obs-text-primary, #CBD5E1);
+        font-family: var(--obs-font-family, Inter, system-ui, sans-serif);
         letter-spacing: 0.01em;
     }
 
     .obsidian-card {
-        background-color: #0B0B12;
-        border: 1px solid #242333;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        background-color: var(--obs-bg-card, #161616);
+        border: 1px solid var(--obs-border, #262626);
+        border-radius: var(--obs-card-radius, 18px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
 
     .obsidian-card:hover {
-        border-color: #323045;
+        border-color: var(--obs-accent-highlight, #BCC8DA);
     }
 
     h1, h2, h3, h4, h5, h6 {
-        ${tw`font-medium tracking-normal font-header`};
+        ${tw`font-medium tracking-normal`};
+        font-family: var(--obs-heading-font, var(--obs-font-family, Inter, system-ui, sans-serif));
     }
 
     p {
-        ${tw`text-neutral-200 leading-snug font-sans`};
+        color: var(--obs-text-primary, #CBD5E1);
+        ${tw`leading-snug font-sans`};
     }
 
     form {

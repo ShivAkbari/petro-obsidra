@@ -30,12 +30,12 @@ export const ObsidraCard: React.FC<{
         <motion.div
             className={className}
             style={{
-                backgroundColor: '#161616',
-                border: '1px solid #262626',
-                borderRadius: '18px',
+                backgroundColor: 'var(--obs-bg-card, #161616)',
+                border: '1px solid var(--obs-border, #262626)',
+                borderRadius: 'var(--obs-card-radius, 18px)',
                 ...style,
             }}
-            whileHover={prefersReduced ? undefined : { y: -2, borderColor: '#BCC8DA' }}
+            whileHover={prefersReduced ? undefined : { y: -2, borderColor: 'var(--obs-accent-highlight, #BCC8DA)' }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
         >
             {children}
@@ -49,6 +49,9 @@ export const ObsidraSkeleton: React.FC<{ className?: string; height?: string }> 
 }) => (
     <div
         className={`animate-pulse rounded-2xl ${height} ${className}`}
-        style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
+        style={{
+            backgroundColor: 'var(--obs-bg-card, #161616)',
+            border: '1px solid var(--obs-border, #262626)',
+        }}
     />
 );

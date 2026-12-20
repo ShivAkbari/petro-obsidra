@@ -30,6 +30,42 @@
                     window.SiteConfiguration = {!! json_encode($siteConfiguration) !!};
                 </script>
             @endif
+            @php
+                try {
+                    $obsContent = app(\PetroObsidra\Modules\Website\Services\WebsiteContentService::class);
+                    $obsTheme = $obsContent->getThemeForUser(Auth::user());
+                    $obsPayload = $obsContent->toFrontendPayload($obsTheme);
+                } catch (\Throwable $e) {
+                    $obsPayload = [
+                        'key' => 'cloud-hosting',
+                        'name' => 'OBSIDRA',
+                        'design_tokens' => [],
+                        'header_config' => [],
+                        'footer_config' => [],
+                        'branding' => [],
+                    ];
+                }
+                $ot = $obsPayload['design_tokens'] ?? [];
+            @endphp
+            <script>
+                window.ObsidraTheme = {!! json_encode($obsPayload) !!};
+            </script>
+            <style id="obsidra-theme-vars">
+                :root {
+                    --obs-bg-primary: {{ $ot['bg_primary'] ?? '#020202' }};
+                    --obs-bg-secondary: {{ $ot['bg_secondary'] ?? '#0E0F0F' }};
+                    --obs-bg-card: {{ $ot['bg_card'] ?? '#161616' }};
+                    --obs-border: {{ $ot['border_color'] ?? '#262626' }};
+                    --obs-text-primary: {{ $ot['text_primary'] ?? '#CBD5E1' }};
+                    --obs-text-muted: {{ $ot['text_muted'] ?? '#71767D' }};
+                    --obs-accent-primary: {{ $ot['accent_primary'] ?? '#7950D8' }};
+                    --obs-accent-highlight: {{ $ot['accent_highlight'] ?? '#BCC8DA' }};
+                    --obs-btn-radius: {{ $ot['button_radius'] ?? '14px' }};
+                    --obs-card-radius: {{ $ot['card_radius'] ?? '18px' }};
+                    --obs-font-family: {!! $ot['font_family'] ?? 'Inter, system-ui, sans-serif' !!};
+                    --obs-heading-font: {!! $ot['heading_font'] ?? ($ot['font_family'] ?? 'Inter, system-ui, sans-serif') !!};
+                }
+            </style>
         @show
         <style>
             @import url('//fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

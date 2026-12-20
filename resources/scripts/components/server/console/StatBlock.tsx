@@ -22,7 +22,11 @@ export default ({ title, copyOnClick, icon, color, className, children }: StatBl
         <CopyOnClick text={copyOnClick}>
             <div
                 className={classNames(styles.stat_block, className)}
-                style={{ backgroundColor: '#161616', border: '1px solid #262626', borderRadius: '16px' }}
+                style={{
+                    backgroundColor: 'var(--obs-bg-card, #161616)',
+                    border: '1px solid var(--obs-border, #262626)',
+                    borderRadius: 'var(--obs-card-radius, 16px)',
+                }}
             >
                 <div className={classNames(styles.status_bar, color || 'bg-gray-700')} />
                 <div className={classNames(styles.icon, color || 'bg-gray-700')}>

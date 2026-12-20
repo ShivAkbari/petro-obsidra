@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Pterodactyl\Models\PetroObsidra\WebsitePage;
 use Pterodactyl\Models\PetroObsidra\WebsiteSection;
 use Pterodactyl\Models\PetroObsidra\WebsiteTheme;
+use Pterodactyl\Models\User;
 use RuntimeException;
 
 class WebsiteContentService
@@ -16,6 +17,71 @@ class WebsiteContentService
         $active = WebsiteTheme::query()->where('is_active', true)->first();
 
         return $active ?? WebsiteTheme::query()->firstOrFail();
+    }
+
+    public function getThemeForUser(?User $user): WebsiteTheme
+    {
+        $key = $user?->selected_template_key;
+        if (!empty($key)) {
+            $dbTheme = WebsiteTheme::query()->where('key', $key)->first();
+            if ($dbTheme !== null) {
+                return $dbTheme;
+            }
+
+            $tpl = app(WebsiteTemplateRegistry::class)->find($key);
+            if ($tpl !== null) {
+                return new WebsiteTheme([
+                    'key' => $tpl['key'],
+                    'name' => $tpl['name'],
+                    'description' => $tpl['description'],
+                    'design_tokens' => $tpl['design_tokens'],
+                    'header_config' => $tpl['header_config'],
+                    'footer_config' => $tpl['footer_config'],
+                    'branding' => ['brand_name' => 'OBSIDRA', 'logo_url' => null, 'favicon_url' => '/favicons/favicon.ico'],
+                ]);
+            }
+        }
+
+        return $this->getActiveTheme();
+    }
+
+    public function setThemeForUser(User $user, string $key): WebsiteTheme
+    {
+        $tpl = app(WebsiteTemplateRegistry::class)->find($key);
+        $dbTheme = WebsiteTheme::query()->where('key', $key)->first();
+        if ($tpl === null && $dbTheme === null) {
+            throw new RuntimeException("Template [{$key}] is not available.");
+        }
+
+        $user->forceFill(['selected_template_key' => $key])->save();
+
+        return $this->getThemeForUser($user->refresh());
+    }
+
+    public function getCustomerSelectableTemplates(): array
+    {
+        return array_map(fn ($t) => [
+            'key' => $t['key'],
+            'name' => $t['name'],
+            'category' => $t['category'],
+            'tagline' => $t['tagline'],
+            'description' => $t['description'],
+            'highlights' => $t['highlights'],
+            'design_tokens' => $t['design_tokens'],
+            'header_config' => $t['header_config'],
+        ], app(WebsiteTemplateRegistry::class)->all());
+    }
+
+    public function toFrontendPayload(WebsiteTheme $theme): array
+    {
+        return [
+            'key' => $theme->key,
+            'name' => $theme->name,
+            'design_tokens' => $theme->design_tokens ?? [],
+            'header_config' => $theme->header_config ?? [],
+            'footer_config' => $theme->footer_config ?? [],
+            'branding' => $theme->branding ?? [],
+        ];
     }
 
     public function activateTheme(string $key): WebsiteTheme

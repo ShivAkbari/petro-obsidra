@@ -25,9 +25,9 @@ const ServerCardLink = styled(Link)<{ $status: ServerPowerState | undefined }>`
     gap: 1rem;
     align-items: center;
     padding: 1.15rem 1.35rem;
-    background-color: #161616;
-    border: 1px solid #262626;
-    border-radius: 18px;
+    background-color: var(--obs-bg-card, #161616);
+    border: 1px solid var(--obs-border, #262626);
+    border-radius: var(--obs-card-radius, 18px);
     transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
     position: relative;
     text-decoration: none;
@@ -105,9 +105,9 @@ export default ({ server, className }: { server: Server; className?: string }) =
             <div css={tw`flex items-center col-span-12 sm:col-span-5 lg:col-span-5 min-w-0`}>
                 <div
                     css={tw`w-10 h-10 rounded-xl flex items-center justify-center mr-3.5 flex-shrink-0`}
-                    style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                    style={{ backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)', border: '1px solid var(--obs-border, #262626)' }}
                 >
-                    <FontAwesomeIcon icon={faServer} style={{ color: '#BCC8DA' }} />
+                    <FontAwesomeIcon icon={faServer} style={{ color: 'var(--obs-accent-highlight, #BCC8DA)' }} />
                 </div>
                 <div css={tw`min-w-0`}>
                     <div css={tw`flex items-center gap-2`}>
@@ -115,8 +115,8 @@ export default ({ server, className }: { server: Server; className?: string }) =
                         <span
                             css={tw`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium`}
                             style={{
-                                backgroundColor: '#0E0F0F',
-                                border: '1px solid #262626',
+                                backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)',
+                                border: '1px solid var(--obs-border, #262626)',
                                 color: statusColor,
                             }}
                         >
@@ -136,7 +136,7 @@ export default ({ server, className }: { server: Server; className?: string }) =
             <div css={tw`hidden lg:flex lg:col-span-3 items-center`}>
                 <div
                     css={tw`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-neutral-300`}
-                    style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                    style={{ backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)', border: '1px solid var(--obs-border, #262626)' }}
                 >
                     <FontAwesomeIcon icon={faEthernet} css={tw`text-neutral-500`} />
                     <span>

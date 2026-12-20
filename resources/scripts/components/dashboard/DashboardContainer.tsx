@@ -71,13 +71,13 @@ export default () => {
                 {/* Welcome & Quick Actions Header */}
                 <div
                     css={tw`rounded-2xl p-6 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4`}
-                    style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
+                    style={{ backgroundColor: 'var(--obs-bg-card, #161616)', border: '1px solid var(--obs-border, #262626)' }}
                 >
                     <div>
                         <div css={tw`flex items-center gap-2 mb-2`}>
                             <span
                                 css={tw`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono text-neutral-300`}
-                                style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                                style={{ backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)', border: '1px solid var(--obs-border, #262626)' }}
                             >
                                 <span css={tw`w-1.5 h-1.5 rounded-full`} style={{ backgroundColor: '#42D6A0' }} />
                                 OBSIDRA CONTROL PLANE
@@ -85,7 +85,7 @@ export default () => {
                             {user.rootAdmin && (
                                 <span
                                     css={tw`px-2.5 py-1 rounded-full text-[11px] font-mono`}
-                                    style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626', color: '#BCC8DA' }}
+                                    style={{ backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)', border: '1px solid var(--obs-border, #262626)', color: 'var(--obs-accent-highlight, #BCC8DA)' }}
                                 >
                                     ADMIN
                                 </span>
@@ -102,21 +102,21 @@ export default () => {
                         <Link
                             to={'/plans'}
                             css={tw`px-4 py-2 rounded-full text-xs font-semibold text-black transition-opacity hover:opacity-90`}
-                            style={{ backgroundColor: '#BCC8DA' }}
+                            style={{ backgroundColor: 'var(--obs-accent-highlight, #BCC8DA)' }}
                         >
                             + Deploy Plan
                         </Link>
                         <Link
                             to={'/my-plans'}
                             css={tw`px-4 py-2 rounded-full text-xs font-medium text-neutral-200`}
-                            style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                            style={{ backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)', border: '1px solid var(--obs-border, #262626)' }}
                         >
                             My Plans &amp; Billing
                         </Link>
                         <Link
                             to={'/account/api'}
                             css={tw`px-4 py-2 rounded-full text-xs font-medium text-neutral-200`}
-                            style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                            style={{ backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)', border: '1px solid var(--obs-border, #262626)' }}
                         >
                             API Credentials
                         </Link>
@@ -203,7 +203,7 @@ export default () => {
                                     ) : (
                                         <div
                                             css={tw`rounded-2xl p-10 text-center`}
-                                            style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
+                                            style={{ backgroundColor: 'var(--obs-bg-card, #161616)', border: '1px solid var(--obs-border, #262626)' }}
                                         >
                                             <p css={tw`text-sm text-neutral-200 font-medium`}>
                                                 {showOnlyAdmin
@@ -216,7 +216,7 @@ export default () => {
                                             <Link
                                                 to={'/plans'}
                                                 css={tw`inline-block px-4 py-2 rounded-full text-xs font-semibold text-black`}
-                                                style={{ backgroundColor: '#BCC8DA' }}
+                                                style={{ backgroundColor: 'var(--obs-accent-highlight, #BCC8DA)' }}
                                             >
                                                 Browse Plans
                                             </Link>
@@ -231,7 +231,7 @@ export default () => {
                         {/* Recent Orders / Services */}
                         <div
                             css={tw`rounded-2xl p-5`}
-                            style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
+                            style={{ backgroundColor: 'var(--obs-bg-card, #161616)', border: '1px solid var(--obs-border, #262626)' }}
                         >
                             <div css={tw`flex items-center justify-between mb-4`}>
                                 <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-neutral-300`}>
@@ -254,7 +254,7 @@ export default () => {
                                         <div
                                             key={svc.service_uuid}
                                             css={tw`rounded-xl p-3 flex items-center justify-between gap-2`}
-                                            style={{ backgroundColor: '#0E0F0F', border: '1px solid #262626' }}
+                                            style={{ backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)', border: '1px solid var(--obs-border, #262626)' }}
                                         >
                                             <div css={tw`min-w-0`}>
                                                 <p css={tw`text-xs font-semibold text-neutral-200 truncate`}>{svc.plan_name}</p>
@@ -265,9 +265,9 @@ export default () => {
                                             <span
                                                 css={tw`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase`}
                                                 style={{
-                                                    backgroundColor: '#161616',
-                                                    border: '1px solid #262626',
-                                                    color: svc.status === 'active' ? '#42D6A0' : '#BCC8DA',
+                                                    backgroundColor: 'var(--obs-bg-card, #161616)',
+                                                    border: '1px solid var(--obs-border, #262626)',
+                                                    color: svc.status === 'active' ? '#42D6A0' : 'var(--obs-accent-highlight, #BCC8DA)',
                                                 }}
                                             >
                                                 {svc.status}
@@ -281,7 +281,7 @@ export default () => {
                         {/* Account Summary */}
                         <div
                             css={tw`rounded-2xl p-5`}
-                            style={{ backgroundColor: '#161616', border: '1px solid #262626' }}
+                            style={{ backgroundColor: 'var(--obs-bg-card, #161616)', border: '1px solid var(--obs-border, #262626)' }}
                         >
                             <h2 css={tw`text-sm font-semibold uppercase tracking-wider text-neutral-300 mb-3`}>
                                 Account Overview

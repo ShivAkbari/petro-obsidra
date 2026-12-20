@@ -9,6 +9,7 @@ import { breakpoint } from '@/theme';
 import styled from 'styled-components/macro';
 import MessageBox from '@/components/MessageBox';
 import { useLocation } from 'react-router-dom';
+import TemplateSwitcherCard from '@/components/dashboard/TemplateSwitcherCard';
 
 const Container = styled.div`
     ${tw`flex flex-wrap`};
@@ -48,6 +49,7 @@ export default () => {
                     <ConfigureTwoFactorForm />
                 </ContentBox>
             </Container>
+            <TemplateSwitcherCard />
         </PageContentBlock>
     );
 };

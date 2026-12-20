@@ -216,4 +216,33 @@ class WebsiteStudioTest extends IntegrationTestCase
 
         $this->get('/store')->assertOk()->assertSee('Mobile Hidden Strip')->assertSee('ws-hide-mobile');
     }
+
+    public function testPerTenantTemplateIsolationAndPersistenceAcrossPanelAndStorefront(): void
+    {
+        $tenantA = User::factory()->create(['root_admin' => false]);
+        $tenantB = User::factory()->create(['root_admin' => false]);
+
+        // Tenant A selects Game Hosting; Tenant B selects Web Hosting
+        $this->actingAs($tenantA)->putJson('/api/client/theme', ['template_key' => 'game-hosting'])
+            ->assertOk()
+            ->assertJsonPath('active_theme.key', 'game-hosting');
+
+        $this->actingAs($tenantB)->putJson('/api/client/theme', ['template_key' => 'web-hosting'])
+            ->assertOk()
+            ->assertJsonPath('active_theme.key', 'web-hosting');
+
+        // Invalid template returns 422
+        $this->actingAs($tenantA)->putJson('/api/client/theme', ['template_key' => 'nonexistent'])
+            ->assertStatus(422);
+
+        // Tenant A's panel wrapper, API, and storefront all reflect game-hosting (#05070B)
+        $this->actingAs($tenantA)->getJson('/api/client/theme')->assertOk()->assertJsonPath('active_theme.key', 'game-hosting');
+        $this->actingAs($tenantA)->get('/')->assertOk()->assertSee('--obs-bg-primary: #05070B');
+        $this->actingAs($tenantA)->get('/store')->assertOk()->assertSee('--bg-primary: #05070B');
+
+        // Tenant B remains isolated on web-hosting (#F8FAFC)
+        $this->actingAs($tenantB)->getJson('/api/client/theme')->assertOk()->assertJsonPath('active_theme.key', 'web-hosting');
+        $this->actingAs($tenantB)->get('/')->assertOk()->assertSee('--obs-bg-primary: #F8FAFC');
+        $this->actingAs($tenantB)->get('/store')->assertOk()->assertSee('--bg-primary: #F8FAFC');
+    }
 }

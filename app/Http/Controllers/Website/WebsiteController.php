@@ -25,7 +25,7 @@ class WebsiteController extends Controller
             abort(404);
         }
 
-        $theme = $this->content->getActiveTheme();
+        $theme = $this->content->getThemeForUser(Auth::user());
         $categoryFilter = $request->query('category');
         $catalog = $this->catalog->getPublicCatalog(is_string($categoryFilter) ? $categoryFilter : null);
 

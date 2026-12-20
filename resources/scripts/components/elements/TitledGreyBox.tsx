@@ -15,15 +15,22 @@ const TitledGreyBox = ({ icon, title, children, className }: Props) => (
     <div
         css={tw`overflow-hidden`}
         className={className}
-        style={{ backgroundColor: '#161616', border: '1px solid #262626', borderRadius: '18px' }}
+        style={{
+            backgroundColor: 'var(--obs-bg-card, #161616)',
+            border: '1px solid var(--obs-border, #262626)',
+            borderRadius: 'var(--obs-card-radius, 18px)',
+        }}
     >
         <div
             css={tw`px-4 py-3`}
-            style={{ backgroundColor: '#0E0F0F', borderBottom: '1px solid #262626' }}
+            style={{
+                backgroundColor: 'var(--obs-bg-secondary, #0E0F0F)',
+                borderBottom: '1px solid var(--obs-border, #262626)',
+            }}
         >
             {typeof title === 'string' ? (
-                <p css={tw`text-xs font-semibold uppercase tracking-wider text-neutral-200`}>
-                    {icon && <FontAwesomeIcon icon={icon} css={tw`mr-2 text-neutral-400`} />}
+                <p css={tw`text-xs font-semibold uppercase tracking-wider`} style={{ color: 'var(--obs-text-primary, #CBD5E1)' }}>
+                    {icon && <FontAwesomeIcon icon={icon} css={tw`mr-2`} style={{ color: 'var(--obs-text-muted, #71767D)' }} />}
                     {title}
                 </p>
             ) : (
