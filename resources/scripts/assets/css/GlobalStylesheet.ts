@@ -3,8 +3,20 @@ import { createGlobalStyle } from 'styled-components/macro';
 
 export default createGlobalStyle`
     body {
-        ${tw`font-sans bg-black text-neutral-200`};
-        letter-spacing: 0.015em;
+        ${tw`font-sans bg-black text-neutral-100 antialiased`};
+        background-color: #030305;
+        color: #F5F3FA;
+        letter-spacing: 0.01em;
+    }
+
+    .obsidian-card {
+        background-color: #0B0B12;
+        border: 1px solid #242333;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .obsidian-card:hover {
+        border-color: #323045;
     }
 
     h1, h2, h3, h4, h5, h6 {

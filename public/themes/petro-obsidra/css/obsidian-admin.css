@@ -1,16 +1,16 @@
-/* Petro-OBSIDRA Admin Obsidian Theme */
+/* Petro-OBSIDRA Admin Obsidian Theme (matched to obsidra.fun) */
 body.skin-blue .main-header .navbar,
 body.skin-blue .main-header .logo {
-    background-color: #0d1114;
-    border-bottom: 1px solid #1a2127;
+    background-color: #08080D;
+    border-bottom: 1px solid #242333;
 }
 
 body.skin-blue .main-header .logo:hover {
-    background-color: #12171b;
+    background-color: #0B0B12;
 }
 
 body.skin-blue .main-header .logo span {
-    color: #e4e8ec;
+    color: #F5F3FA;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -18,45 +18,87 @@ body.skin-blue .main-header .logo span {
 
 body.skin-blue .main-sidebar,
 body.skin-blue .left-side {
-    background-color: #080a0c;
-    border-right: 1px solid #1a2127;
+    background-color: #030305;
+    border-right: 1px solid #242333;
+}
+
+body.skin-blue .sidebar-menu > li.header {
+    background: #030305;
+    color: #5E5C6B;
 }
 
 body.skin-blue .sidebar-menu > li.active > a {
-    border-left-color: #16a34a;
-    background-color: #12171b;
-    color: #e4e8ec;
+    border-left-color: #A879FF;
+    background-color: #161224;
+    color: #F5F3FA;
 }
 
 body.skin-blue .sidebar-menu > li:hover > a {
-    background-color: #12171b;
-    color: #10b981;
+    background-color: #0B0B12;
+    color: #A879FF;
 }
 
 .content-wrapper,
 .right-side {
-    background-color: #0b0e11;
-    color: #cbd2d9;
+    background-color: #030305;
+    color: #F5F3FA;
 }
 
 .box {
-    background: #12171b;
-    border-top: 2px solid #16a34a;
-    border-radius: 4px;
+    background: #0B0B12;
+    border: 1px solid #242333;
+    border-top: 2px solid #7950D8;
+    border-radius: 10px;
 }
 
 .box-header {
-    color: #e4e8ec;
-    border-bottom: 1px solid #1a2127;
+    color: #F5F3FA;
+    border-bottom: 1px solid #242333;
+}
+
+.form-control {
+    background-color: #08080D;
+    border-color: #242333;
+    color: #F5F3FA;
+    border-radius: 6px;
+}
+
+.form-control:focus {
+    border-color: #7950D8;
 }
 
 .btn-primary {
-    background-color: #15803d;
-    border-color: #166534;
+    background-color: #7950D8;
+    border-color: #653EC2;
+    color: #F5F3FA;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-    background-color: #16a34a;
-    border-color: #15803d;
+    background-color: #A879FF;
+    border-color: #7950D8;
+    color: #030305;
+}
+
+.info-box.bg-black {
+    background-color: #0B0B12 !important;
+    border: 1px solid #242333;
+    border-radius: 10px;
+}
+
+.bg-green,
+.badge.bg-green {
+    background-color: #7950D8 !important;
+    color: #F5F3FA !important;
+}
+
+.label-success {
+    background-color: #42D6A0 !important;
+    color: #030305 !important;
+}
+
+.main-footer {
+    background: #08080D;
+    border-top: 1px solid #242333;
+    color: #92909F;
 }

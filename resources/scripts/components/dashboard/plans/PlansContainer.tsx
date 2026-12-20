@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faCube, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faCheck, faCube, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import Spinner from '@/components/elements/Spinner';
 import { getPlans, PlanCategory, purchasePlanDirect, ServicePlan } from '@/api/plans/getPlans';
@@ -54,9 +54,7 @@ export default () => {
         try {
             const idempotencyKey = `web-${plan.slug}-${Date.now()}`;
             const res = await purchasePlanDirect(plan.slug, idempotencyKey);
-            setSuccessMessage(
-                `${res.message} "${plan.name}" is now active in My Plans.`
-            );
+            setSuccessMessage(`${res.message} "${plan.name}" is now active in My Plans.`);
             setDetailPlan(null);
         } catch (err) {
             setError(`Could not activate "${plan.name}". Please verify the plan is still active.`);
@@ -75,49 +73,53 @@ export default () => {
 
     return (
         <PageContentBlock title={'Plans'}>
-            <div className={'mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4'}>
+            <div className={'mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6'}>
                 <div>
-                    <h1 className={'text-2xl font-header font-semibold text-neutral-100'}>
-                        Infrastructure &amp; Service Plans
+                    <span className={'font-mono text-xs uppercase tracking-widest text-violet-400'}>
+                        Pricing &amp; Infrastructure
+                    </span>
+                    <h1 className={'text-3xl font-header font-semibold text-neutral-100 mt-1.5 tracking-tight'}>
+                        Simple plans. <span className={'text-violet-400'}>Powerful infrastructure.</span>
                     </h1>
-                    <p className={'text-sm text-neutral-400 mt-1'}>
+                    <p className={'text-sm text-neutral-300 mt-2 max-w-2xl'}>
                         Select a plan to activate directly in your OBSIDRA account (development test activation).
                     </p>
                 </div>
                 <Link
                     to={'/my-plans'}
                     className={
-                        'inline-flex items-center px-4 py-2 rounded bg-neutral-800 border border-neutral-600 text-sm text-neutral-200 hover:border-emerald-500 hover:text-emerald-400 transition-colors'
+                        'inline-flex items-center gap-2 self-start px-4 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs font-medium text-neutral-100 hover:border-violet-500 hover:text-violet-300 transition-colors'
                     }
                 >
-                    View My Plans
+                    <span>View My Plans</span>
+                    <FontAwesomeIcon icon={faArrowRight} className={'text-2xs'} />
                 </Link>
             </div>
 
             {successMessage && (
-                <div className={'mb-6 p-4 rounded bg-emerald-950 border border-emerald-700 text-emerald-200 flex items-center justify-between'}>
+                <div className={'mb-6 p-4 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-400 flex items-center justify-between'}>
                     <span className={'text-sm'}>{successMessage}</span>
-                    <Link to={'/my-plans'} className={'text-xs font-semibold uppercase tracking-wider text-emerald-400 underline ml-4'}>
+                    <Link to={'/my-plans'} className={'text-xs font-semibold uppercase tracking-wider text-neutral-100 underline ml-4'}>
                         Go to My Plans
                     </Link>
                 </div>
             )}
 
             {error && (
-                <div className={'mb-6 p-4 rounded bg-red-950 border border-red-800 text-red-200 text-sm'}>
+                <div className={'mb-6 p-4 rounded-xl bg-red-950/60 border border-red-700/60 text-red-200 text-sm'}>
                     {error}
                 </div>
             )}
 
-            <div className={'mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-neutral-900 border border-neutral-700 rounded p-4'}>
-                <div className={'flex flex-wrap gap-2'}>
+            <div className={'mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4'}>
+                <div className={'inline-flex flex-wrap items-center gap-1 self-start rounded-full border border-obsidian-border bg-obsidian-card p-1'}>
                     <button
                         type={'button'}
                         onClick={() => setSelectedCategory('')}
-                        className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
                             selectedCategory === ''
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
+                                ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
+                                : 'text-neutral-300 hover:text-neutral-100'
                         }`}
                     >
                         All Categories
@@ -127,10 +129,10 @@ export default () => {
                             key={cat.id}
                             type={'button'}
                             onClick={() => setSelectedCategory(cat.slug)}
-                            className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
                                 selectedCategory === cat.slug
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
+                                    ? 'bg-violet-900 text-neutral-100 shadow-[0_0_14px_rgba(168,121,255,0.25)]'
+                                    : 'text-neutral-300 hover:text-neutral-100'
                             }`}
                         >
                             {cat.name}
@@ -139,18 +141,16 @@ export default () => {
                 </div>
 
                 <form onSubmit={handleSearchSubmit} className={'flex items-center gap-2'}>
-                    <div className={'relative flex-1'}>
-                        <input
-                            type={'text'}
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder={'Search plans...'}
-                            className={'w-full md:w-64 pl-3 pr-8 py-1.5 rounded bg-black border border-neutral-700 text-sm text-neutral-200 focus:border-emerald-500'}
-                        />
-                    </div>
+                    <input
+                        type={'text'}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder={'Search plans...'}
+                        className={'w-full md:w-64 px-4 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs text-neutral-100 placeholder-neutral-400 focus:border-violet-500'}
+                    />
                     <button
                         type={'submit'}
-                        className={'px-3 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-sm text-neutral-200 hover:border-emerald-500'}
+                        className={'px-3.5 py-2 rounded-full bg-obsidian-card border border-obsidian-border text-xs text-neutral-300 hover:border-violet-500 hover:text-violet-400 transition-colors'}
                     >
                         <FontAwesomeIcon icon={faSearch} />
                     </button>
@@ -160,45 +160,48 @@ export default () => {
             {loading ? (
                 <Spinner centered />
             ) : plans.length === 0 ? (
-                <div className={'bg-neutral-900 border border-neutral-700 rounded p-10 text-center text-neutral-400'}>
-                    <FontAwesomeIcon icon={faCube} className={'text-3xl mb-3 text-neutral-500'} />
+                <div className={'obsidian-card rounded-xl p-12 text-center text-neutral-300'}>
+                    <FontAwesomeIcon icon={faCube} className={'text-3xl mb-3 text-violet-400'} />
                     <p className={'text-sm'}>No active public plans match your current filter.</p>
                 </div>
             ) : (
-                <div className={'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'}>
+                <div className={'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch'}>
                     {plans.map((plan) => (
-                        <div
+                        <article
                             key={plan.id}
-                            className={'bg-neutral-900 border border-neutral-700 hover:border-emerald-600 transition-colors rounded flex flex-col justify-between p-6'}
+                            className={'obsidian-card rounded-xl p-7 flex flex-col justify-between gap-7 hover:border-violet-500/60 transition-all'}
                         >
                             <div>
-                                <div className={'flex items-center justify-between gap-2 mb-2'}>
-                                    <span className={'text-xs uppercase tracking-wider text-emerald-400 font-semibold'}>
+                                <div className={'flex items-center justify-between gap-2 mb-3'}>
+                                    <span className={'font-mono text-2xs uppercase tracking-widest text-neutral-300'}>
                                         {plan.category?.name || 'Service'}
                                     </span>
-                                    <span className={'text-xs px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700'}>
+                                    <span className={'rounded-full px-2.5 py-0.5 text-2xs font-medium bg-violet-900 text-neutral-200 border border-obsidian-outline'}>
                                         {formatCycle(plan.billing_cycle)}
                                     </span>
                                 </div>
+
                                 <h2 className={'text-xl font-header font-semibold text-neutral-100'}>{plan.name}</h2>
                                 {plan.description && (
-                                    <p className={'text-sm text-neutral-400 mt-2'}>{plan.description}</p>
+                                    <p className={'text-xs text-neutral-300 mt-2 leading-relaxed'}>{plan.description}</p>
                                 )}
 
-                                <div className={'mt-4 pb-4 border-b border-neutral-800 flex items-baseline gap-2'}>
-                                    <span className={'text-2xl font-bold text-neutral-100'}>{plan.formatted_price}</span>
-                                    <span className={'text-xs text-neutral-400'}>/ {formatCycle(plan.billing_cycle)}</span>
+                                <div className={'mt-5 pb-5 border-b border-obsidian-border flex items-baseline gap-2'}>
+                                    <span className={'font-mono text-3xl font-medium text-neutral-100'}>
+                                        {plan.formatted_price}
+                                    </span>
+                                    <span className={'text-xs text-neutral-300'}>/ {formatCycle(plan.billing_cycle)}</span>
                                 </div>
 
-                                <div className={'mt-4 space-y-2 text-xs text-neutral-300'}>
+                                <div className={'mt-5 space-y-2.5 text-xs text-neutral-300'}>
                                     <div>
                                         <div className={'flex justify-between mb-1'}>
-                                            <span>CPU</span>
-                                            <span className={'font-mono'}>{plan.resources.cpu_limit}%</span>
+                                            <span>CPU Allocation</span>
+                                            <span className={'font-mono text-neutral-100'}>{plan.resources.cpu_limit}%</span>
                                         </div>
-                                        <div className={'w-full h-1.5 bg-black rounded overflow-hidden'}>
+                                        <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
                                             <div
-                                                className={'h-full bg-emerald-600'}
+                                                className={'h-full bg-violet-500 rounded-full'}
                                                 style={{ width: `${Math.min(100, (plan.resources.cpu_limit / maxSpecs.cpu) * 100)}%` }}
                                             />
                                         </div>
@@ -206,11 +209,11 @@ export default () => {
                                     <div>
                                         <div className={'flex justify-between mb-1'}>
                                             <span>Memory</span>
-                                            <span className={'font-mono'}>{formatMb(plan.resources.ram_limit_mb)}</span>
+                                            <span className={'font-mono text-neutral-100'}>{formatMb(plan.resources.ram_limit_mb)}</span>
                                         </div>
-                                        <div className={'w-full h-1.5 bg-black rounded overflow-hidden'}>
+                                        <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
                                             <div
-                                                className={'h-full bg-emerald-600'}
+                                                className={'h-full bg-violet-500 rounded-full'}
                                                 style={{ width: `${Math.min(100, (plan.resources.ram_limit_mb / maxSpecs.ram) * 100)}%` }}
                                             />
                                         </div>
@@ -218,28 +221,28 @@ export default () => {
                                     <div>
                                         <div className={'flex justify-between mb-1'}>
                                             <span>Storage</span>
-                                            <span className={'font-mono'}>{formatMb(plan.resources.storage_limit_mb)}</span>
+                                            <span className={'font-mono text-neutral-100'}>{formatMb(plan.resources.storage_limit_mb)}</span>
                                         </div>
-                                        <div className={'w-full h-1.5 bg-black rounded overflow-hidden'}>
+                                        <div className={'w-full h-1.5 bg-black rounded-full overflow-hidden'}>
                                             <div
-                                                className={'h-full bg-emerald-600'}
+                                                className={'h-full bg-violet-500 rounded-full'}
                                                 style={{ width: `${Math.min(100, (plan.resources.storage_limit_mb / maxSpecs.disk) * 100)}%` }}
                                             />
                                         </div>
                                     </div>
-                                    <div className={'pt-2 grid grid-cols-2 gap-2 text-neutral-400'}>
-                                        <span>Bandwidth: {formatMb(plan.resources.bandwidth_limit_mb)}</span>
+                                    <div className={'pt-2 grid grid-cols-2 gap-2 text-2xs text-neutral-300 font-mono'}>
+                                        <span>BW: {formatMb(plan.resources.bandwidth_limit_mb)}</span>
                                         <span>Servers: {plan.resources.server_limit}</span>
-                                        <span>Databases: {plan.resources.database_limit}</span>
+                                        <span>DBs: {plan.resources.database_limit}</span>
                                         <span>Backups: {plan.resources.backup_limit}</span>
                                     </div>
                                 </div>
 
                                 {plan.resources.features.length > 0 && (
-                                    <ul className={'mt-4 pt-4 border-t border-neutral-800 space-y-1.5'}>
+                                    <ul className={'mt-5 pt-5 border-t border-obsidian-border space-y-2.5'}>
                                         {plan.resources.features.map((feat, idx) => (
-                                            <li key={idx} className={'text-xs text-neutral-300 flex items-center gap-2'}>
-                                                <FontAwesomeIcon icon={faCheck} className={'text-emerald-500'} />
+                                            <li key={idx} className={'text-xs text-neutral-300 flex items-center gap-2.5'}>
+                                                <FontAwesomeIcon icon={faCheck} className={'text-violet-400'} />
                                                 <span>{feat}</span>
                                             </li>
                                         ))}
@@ -247,11 +250,11 @@ export default () => {
                                 )}
                             </div>
 
-                            <div className={'mt-6 flex items-center gap-2'}>
+                            <div className={'flex items-center gap-2.5'}>
                                 <button
                                     type={'button'}
                                     onClick={() => setDetailPlan(plan)}
-                                    className={'px-3 py-2 rounded bg-neutral-800 border border-neutral-700 text-xs text-neutral-200 hover:border-neutral-500'}
+                                    className={'px-4 py-2.5 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs font-medium text-neutral-200 hover:border-violet-400 transition-colors'}
                                 >
                                     Details
                                 </button>
@@ -259,43 +262,43 @@ export default () => {
                                     type={'button'}
                                     disabled={activatingSlug === plan.slug}
                                     onClick={() => handlePurchase(plan)}
-                                    className={'flex-1 px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-xs font-semibold uppercase tracking-wider text-white transition-colors'}
+                                    className={'flex-1 px-4 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-50 text-xs font-semibold text-black transition-all shadow-[0_0_20px_rgba(168,121,255,0.28)]'}
                                 >
-                                    {activatingSlug === plan.slug ? 'Activating...' : 'Purchase / Activate'}
+                                    {activatingSlug === plan.slug ? 'Activating...' : 'Activate Plan'}
                                 </button>
                             </div>
-                        </div>
+                        </article>
                     ))}
                 </div>
             )}
 
             {detailPlan && (
-                <div className={'fixed inset-0 z-50 bg-black bg-opacity-75 flex items-center justify-center p-4'}>
-                    <div className={'bg-neutral-900 border border-neutral-700 rounded max-w-lg w-full p-6'}>
-                        <div className={'flex items-center justify-between border-b border-neutral-800 pb-3 mb-4'}>
+                <div className={'fixed inset-0 z-50 bg-black bg-opacity-80 flex items-center justify-center p-4'}>
+                    <div className={'obsidian-card rounded-xl max-w-lg w-full p-6'}>
+                        <div className={'flex items-center justify-between border-b border-obsidian-border pb-3 mb-4'}>
                             <h3 className={'text-lg font-header font-semibold text-neutral-100'}>{detailPlan.name}</h3>
-                            <button type={'button'} onClick={() => setDetailPlan(null)} className={'text-neutral-400 hover:text-neutral-200'}>
+                            <button type={'button'} onClick={() => setDetailPlan(null)} className={'text-neutral-300 hover:text-neutral-100'}>
                                 <FontAwesomeIcon icon={faTimes} />
                             </button>
                         </div>
                         <p className={'text-sm text-neutral-300 mb-4'}>{detailPlan.description || 'No description provided.'}</p>
-                        <div className={'grid grid-cols-2 gap-3 text-xs bg-black p-4 rounded border border-neutral-800 mb-4'}>
-                            <div>Category: <strong>{detailPlan.category?.name}</strong></div>
-                            <div>Cycle: <strong>{formatCycle(detailPlan.billing_cycle)}</strong></div>
-                            <div>Price: <strong>{detailPlan.formatted_price}</strong></div>
-                            <div>CPU: <strong>{detailPlan.resources.cpu_limit}%</strong></div>
-                            <div>RAM: <strong>{formatMb(detailPlan.resources.ram_limit_mb)}</strong></div>
-                            <div>Storage: <strong>{formatMb(detailPlan.resources.storage_limit_mb)}</strong></div>
-                            <div>Bandwidth: <strong>{formatMb(detailPlan.resources.bandwidth_limit_mb)}</strong></div>
-                            <div>Allowed Servers: <strong>{detailPlan.resources.server_limit}</strong></div>
-                            <div>Databases: <strong>{detailPlan.resources.database_limit}</strong></div>
-                            <div>Backups: <strong>{detailPlan.resources.backup_limit}</strong></div>
+                        <div className={'grid grid-cols-2 gap-3 text-xs bg-black p-4 rounded-lg border border-obsidian-border mb-5 font-mono'}>
+                            <div>Category: <strong className={'text-neutral-100'}>{detailPlan.category?.name}</strong></div>
+                            <div>Cycle: <strong className={'text-neutral-100'}>{formatCycle(detailPlan.billing_cycle)}</strong></div>
+                            <div>Price: <strong className={'text-violet-400'}>{detailPlan.formatted_price}</strong></div>
+                            <div>CPU: <strong className={'text-neutral-100'}>{detailPlan.resources.cpu_limit}%</strong></div>
+                            <div>RAM: <strong className={'text-neutral-100'}>{formatMb(detailPlan.resources.ram_limit_mb)}</strong></div>
+                            <div>Storage: <strong className={'text-neutral-100'}>{formatMb(detailPlan.resources.storage_limit_mb)}</strong></div>
+                            <div>Bandwidth: <strong className={'text-neutral-100'}>{formatMb(detailPlan.resources.bandwidth_limit_mb)}</strong></div>
+                            <div>Servers: <strong className={'text-neutral-100'}>{detailPlan.resources.server_limit}</strong></div>
+                            <div>Databases: <strong className={'text-neutral-100'}>{detailPlan.resources.database_limit}</strong></div>
+                            <div>Backups: <strong className={'text-neutral-100'}>{detailPlan.resources.backup_limit}</strong></div>
                         </div>
-                        <div className={'flex justify-end gap-2'}>
+                        <div className={'flex justify-end gap-2.5'}>
                             <button
                                 type={'button'}
                                 onClick={() => setDetailPlan(null)}
-                                className={'px-4 py-2 rounded bg-neutral-800 text-xs text-neutral-300'}
+                                className={'px-4 py-2 rounded-lg bg-obsidian-high border border-obsidian-outline text-xs text-neutral-200'}
                             >
                                 Close
                             </button>
@@ -303,7 +306,7 @@ export default () => {
                                 type={'button'}
                                 disabled={activatingSlug === detailPlan.slug}
                                 onClick={() => handlePurchase(detailPlan)}
-                                className={'px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold text-white'}
+                                className={'px-4 py-2 rounded-lg bg-violet-500 hover:bg-violet-400 text-xs font-semibold text-black'}
                             >
                                 {activatingSlug === detailPlan.slug ? 'Activating...' : 'Confirm Activation'}
                             </button>

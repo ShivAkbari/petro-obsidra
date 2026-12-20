@@ -1,16 +1,26 @@
 const colors = require('tailwindcss/colors');
 
 const gray = {
-    50: '#f4f6f8',
-    100: '#e4e8ec',
-    200: '#cbd2d9',
-    300: '#919ea8',
-    400: '#64727e',
-    500: '#424e58',
-    600: '#263038',
-    700: '#1a2127',
-    800: '#12171b',
-    900: '#0d1114',
+    50: '#FFFFFF',
+    100: '#F5F3FA',
+    200: '#E5D9FF',
+    300: '#92909F',
+    400: '#5E5C6B',
+    500: '#323045',
+    600: '#242333',
+    700: '#101019',
+    800: '#0B0B12',
+    900: '#08080D',
+};
+
+const violetAccent = {
+    300: '#C4A7FF',
+    400: '#A879FF',
+    500: '#7950D8',
+    600: '#653EC2',
+    700: '#4F2DA3',
+    900: '#161224',
+    950: '#110D1C',
 };
 
 module.exports = {
@@ -20,22 +30,32 @@ module.exports = {
     theme: {
         extend: {
             fontFamily: {
-                header: ['"IBM Plex Sans"', '"Roboto"', 'system-ui', 'sans-serif'],
+                header: ['"Inter"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+                sans: ['"Inter"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
             },
             colors: {
-                black: '#080a0c',
-                obsidian: '#0b0e11',
-                forest: {
-                    500: '#16a34a',
-                    600: '#15803d',
-                    700: '#166534',
-                    900: '#14532d',
+                black: '#030305',
+                obsidian: {
+                    surface: '#030305',
+                    secondary: '#08080D',
+                    card: '#0B0B12',
+                    high: '#101019',
+                    border: '#242333',
+                    outline: '#323045',
                 },
-                primary: colors.emerald,
-                emerald: colors.emerald,
+                primary: violetAccent,
+                violet: violetAccent,
+                emerald: {
+                    ...colors.emerald,
+                    400: '#42D6A0',
+                    500: '#42D6A0',
+                    600: '#2EB886',
+                    700: '#23946B',
+                    950: '#0A221A',
+                },
                 gray: gray,
                 neutral: gray,
-                cyan: colors.emerald,
+                cyan: violetAccent,
             },
             fontSize: {
                 '2xs': '0.625rem',

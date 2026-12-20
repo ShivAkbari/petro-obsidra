@@ -21,13 +21,13 @@ const RightNavigation = styled.div`
 
         &:active,
         &:hover {
-            ${tw`text-neutral-100 bg-black`};
+            ${tw`text-neutral-100 bg-obsidian-card`};
         }
 
         &:active,
         &:hover,
         &.active {
-            box-shadow: inset 0 -2px ${theme`colors.emerald.500`.toString()};
+            box-shadow: inset 0 -2px ${theme`colors.violet.400`.toString()};
         }
     }
 `;
@@ -46,17 +46,20 @@ export default () => {
     };
 
     return (
-        <div className={'w-full bg-neutral-900 border-b border-neutral-700 overflow-x-auto'}>
+        <div className={'w-full bg-neutral-900 border-b border-neutral-600 overflow-x-auto'}>
             <SpinnerOverlay visible={isLoggingOut} />
-            <div className={'mx-auto w-full flex items-center h-[3.5rem] max-w-[1200px]'}>
+            <div className={'mx-auto w-full flex items-center h-[3.75rem] max-w-[1240px] px-2'}>
                 <div id={'logo'} className={'flex-1 flex items-center'}>
                     <Link
                         to={'/'}
                         className={
-                            'inline-flex items-center gap-2.5 text-lg font-header font-semibold tracking-wider uppercase px-4 no-underline text-neutral-100 hover:text-emerald-400 transition-colors duration-150'
+                            'inline-flex items-center gap-2.5 text-base font-header font-semibold tracking-wider uppercase px-4 no-underline text-neutral-100 hover:text-violet-400 transition-colors duration-150'
                         }
                     >
-                        <span className={'inline-block w-2 h-2 rounded-full bg-emerald-500'} />
+                        <span
+                            className={'inline-block w-2.5 h-2.5 rounded-full bg-violet-400'}
+                            style={{ boxShadow: '0 0 12px rgba(168, 121, 255, 0.85)' }}
+                        />
                         <span>{name || 'PETRO-OBSIDRA'}</span>
                     </Link>
                 </div>
