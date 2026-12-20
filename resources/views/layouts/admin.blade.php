@@ -123,6 +123,12 @@
                                 <i class="fa fa-th-large"></i> <span>Nests</span>
                             </a>
                         </li>
+                        <li class="header">PLANS &amp; WEBSITES</li>
+                        <li class="{{ ! starts_with(Route::currentRouteName(), 'admin.plans') ?: 'active' }}">
+                            <a href="{{ route('admin.plans.index') }}">
+                                <i class="fa fa-cubes"></i> <span>Plans &amp; Websites</span>
+                            </a>
+                        </li>
                     </ul>
                 </section>
             </aside>

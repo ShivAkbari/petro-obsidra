@@ -19,6 +19,17 @@ use Pterodactyl\Http\Middleware\Api\Client\Server\AuthenticateServerAccess;
 Route::get('/', [Client\ClientController::class, 'index'])->name('api:client.index');
 Route::get('/permissions', [Client\ClientController::class, 'permissions']);
 
+Route::prefix('/plans')->group(function () {
+    Route::get('/', [Client\PlansController::class, 'index'])->name('api:client.plans.index');
+    Route::get('/{slug}', [Client\PlansController::class, 'show'])->name('api:client.plans.show');
+    Route::post('/{slug}/purchase', [Client\PlansController::class, 'purchase'])->name('api:client.plans.purchase');
+});
+
+Route::prefix('/my-plans')->group(function () {
+    Route::get('/', [Client\PlansController::class, 'myPlans'])->name('api:client.my-plans.index');
+    Route::get('/{serviceUuid}', [Client\PlansController::class, 'myPlanDetail'])->name('api:client.my-plans.show');
+});
+
 Route::prefix('/account')->middleware(AccountSubject::class)->group(function () {
     Route::prefix('/')->withoutMiddleware(RequireTwoFactorAuthentication::class)->group(function () {
         Route::get('/', [Client\AccountController::class, 'index'])->name('api:client.account');

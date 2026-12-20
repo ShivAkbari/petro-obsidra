@@ -226,3 +226,22 @@ Route::group(['prefix' => 'nests'], function () {
     Route::delete('/egg/{egg:id}', [Admin\Nests\EggController::class, 'destroy']);
     Route::delete('/egg/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'destroy']);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Plans & Websites Controller Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /admin/plans
+|
+*/
+Route::group(['prefix' => 'plans'], function () {
+    Route::get('/', [Admin\PlansController::class, 'index'])->name('admin.plans.index');
+    Route::get('/new', [Admin\PlansController::class, 'create'])->name('admin.plans.new');
+    Route::post('/new', [Admin\PlansController::class, 'store'])->name('admin.plans.store');
+    Route::get('/view/{plan:id}', [Admin\PlansController::class, 'edit'])->name('admin.plans.edit');
+    Route::patch('/view/{plan:id}', [Admin\PlansController::class, 'update'])->name('admin.plans.update');
+    Route::post('/view/{plan:id}/toggle', [Admin\PlansController::class, 'toggle'])->name('admin.plans.toggle');
+    Route::delete('/view/{plan:id}', [Admin\PlansController::class, 'destroy'])->name('admin.plans.delete');
+    Route::post('/categories', [Admin\PlansController::class, 'storeCategory'])->name('admin.plans.categories.store');
+});
