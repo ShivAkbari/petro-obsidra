@@ -114,8 +114,8 @@ class WebsiteStudioController extends Controller
                 'sticky' => (bool) ($validated['sticky'] ?? false),
                 'show_login' => (bool) ($validated['show_login'] ?? false),
                 'show_register' => (bool) ($validated['show_register'] ?? false),
-                'login_label' => $validated['login_label'] ?: 'Sign In',
-                'register_label' => $validated['register_label'] ?: 'Get Started',
+                'login_label' => ($validated['login_label'] ?? null) ?: 'Sign In',
+                'register_label' => ($validated['register_label'] ?? null) ?: 'Get Started',
                 'links' => $links,
             ],
             'footer_config' => [
