@@ -68,12 +68,28 @@
         }
         .btn-outline:hover { border-color: var(--accent-highlight); }
         .btn-primary {
+            position: relative; overflow: hidden;
             padding: 9px 18px; border-radius: var(--btn-radius);
             background: var(--accent-primary); color: #FFFFFF;
             font-size: 13px; font-weight: 600; border: none; cursor: pointer;
-            box-shadow: 0 0 20px rgba(121, 80, 216, 0.28);
+            box-shadow: 0 0 18px rgba(168, 121, 255, 0.28), 0 0 36px rgba(121, 80, 216, 0.14);
+            animation: obsidraButtonGlow 2.8s ease-in-out infinite;
+        }
+        .btn-primary::after {
+            content: ""; position: absolute; inset: 0; width: 45%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+            animation: obsidraButtonShine 3.2s ease-in-out infinite;
+            pointer-events: none;
         }
         .btn-primary:hover { background: var(--accent-highlight); }
+        @keyframes obsidraButtonGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(168, 121, 255, 0.28), 0 0 36px rgba(121, 80, 216, 0.14); }
+            50% { box-shadow: 0 0 28px rgba(168, 121, 255, 0.58), 0 0 54px rgba(121, 80, 216, 0.28); }
+        }
+        @keyframes obsidraButtonShine {
+            0% { transform: translateX(-140%) skewX(-20deg); }
+            45%, 100% { transform: translateX(220%) skewX(-20deg); }
+        }
         .card {
             background: var(--bg-card); border: 1px solid var(--border-color);
             border-radius: 14px; padding: 28px;
@@ -102,11 +118,7 @@
     <header class="site-header">
         <div class="wrap header-inner">
             <a href="{{ url('/store') }}" class="brand">
-                @if(!empty($b['logo_url']))
-                    <img src="{{ $b['logo_url'] }}" alt="{{ $b['brand_name'] ?? 'OBSIDRA' }}" style="height: 28px;">
-                @else
-                    <span class="brand-dot"></span>
-                @endif
+                <img src="{{ !empty($b['logo_url']) ? $b['logo_url'] : asset('brand/obsidra-symbol.png') }}" alt="{{ $b['brand_name'] ?? 'OBSIDRA' }}" style="height: 28px; width: 28px; border-radius: 6px; object-fit: contain;">
                 <span>{{ $b['brand_name'] ?? 'OBSIDRA' }}</span>
             </a>
 
