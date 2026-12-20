@@ -122,3 +122,20 @@ Route::group(['prefix' => '/nests'], function () {
         Route::get('/{egg:id}', [Application\Nests\EggController::class, 'view'])->name('api.application.nests.eggs.view');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Plans Controller Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /api/application/plans
+|
+*/
+Route::group(['prefix' => '/plans'], function () {
+    Route::get('/', [Application\Plans\PlanController::class, 'index'])->name('api.application.plans');
+    Route::get('/{plan:id}', [Application\Plans\PlanController::class, 'view'])->name('api.application.plans.view');
+
+    Route::post('/', [Application\Plans\PlanController::class, 'store']);
+    Route::patch('/{plan:id}', [Application\Plans\PlanController::class, 'update']);
+    Route::delete('/{plan:id}', [Application\Plans\PlanController::class, 'delete']);
+});

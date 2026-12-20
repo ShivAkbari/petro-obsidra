@@ -58,6 +58,9 @@
             <div class="box-header with-border">
                 <h3 class="box-title">Service Plans</h3>
                 <div class="box-tools">
+                    <a href="{{ route('admin.plans.gateways') }}" class="btn btn-sm btn-default" style="margin-right: 6px;">
+                        <i class="fa fa-credit-card"></i> Payment Gateways
+                    </a>
                     <a href="{{ route('admin.plans.new') }}" class="btn btn-sm btn-primary">
                         <i class="fa fa-plus"></i> Create Plan
                     </a>

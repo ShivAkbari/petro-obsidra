@@ -5,15 +5,18 @@ namespace Pterodactyl\Tests\Feature\PetroObsidra;
 use Laravel\Sanctum\Sanctum;
 use PetroObsidra\Modules\Plans\Services\CustomerServiceManager;
 use Pterodactyl\Models\Allocation;
+use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\PetroObsidra\CustomerService;
+use Pterodactyl\Models\PetroObsidra\IntegrationConfiguration;
 use Pterodactyl\Models\PetroObsidra\PlanCategory;
 use Pterodactyl\Models\PetroObsidra\PlanPurchase;
 use Pterodactyl\Models\PetroObsidra\ServicePlan;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
+use Pterodactyl\Services\Acl\Api\AdminAcl;
 use Pterodactyl\Tests\Integration\IntegrationTestCase;
 
 class PlansAndWebsitesTest extends IntegrationTestCase
@@ -213,5 +216,85 @@ class PlansAndWebsitesTest extends IntegrationTestCase
         $this->assertSame(20480, $server->disk);
         $this->assertSame(3, $server->database_limit);
         $this->assertSame(4, $server->backup_limit);
+    }
+
+    public function testApplicationApiPlansEndpointRespectsAclAndListsPlans(): void
+    {
+        $category = PlanCategory::query()->firstOrFail();
+        ServicePlan::create([
+            'category_id' => $category->id,
+            'name' => 'API Exported Plan',
+            'slug' => 'api-exported-plan',
+            'price_minor' => 1500,
+            'currency' => 'INR',
+            'billing_cycle' => 'monthly',
+            'cpu_limit' => 200,
+            'ram_limit_mb' => 4096,
+            'storage_limit_mb' => 20480,
+            'bandwidth_limit_mb' => 102400,
+            'database_limit' => 2,
+            'backup_limit' => 2,
+            'server_limit' => 1,
+            'visibility' => 'public',
+            'is_active' => true,
+        ]);
+
+        $admin = User::factory()->create(['root_admin' => true]);
+        $rawToken = 'test_app_token_12345678901234567890';
+        $apiKey = ApiKey::forceCreate([
+            'user_id' => $admin->id,
+            'key_type' => ApiKey::TYPE_APPLICATION,
+            'identifier' => 'ptla_testident01',
+            'token' => encrypt($rawToken),
+            'memo' => 'Website Plans Sync',
+            'r_plans' => AdminAcl::READ,
+        ]);
+
+        $res = $this->withHeaders([
+            'Authorization' => 'Bearer ptla_testident01' . $rawToken,
+            'Accept' => 'application/json',
+        ])->getJson('/api/application/plans')->assertOk();
+
+        $slugs = collect($res->json('data'))->pluck('attributes.slug')->all();
+        $this->assertContains('api-exported-plan', $slugs);
+
+        // Key with r_plans = NONE is denied
+        $apiKey->forceFill(['r_plans' => AdminAcl::NONE])->save();
+        $this->withHeaders([
+            'Authorization' => 'Bearer ptla_testident01' . $rawToken,
+            'Accept' => 'application/json',
+        ])->getJson('/api/application/plans')->assertForbidden();
+    }
+
+    public function testAdminRazorpayAndCashfreeKeysAreEncryptedAndNeverExposed(): void
+    {
+        $admin = User::factory()->create(['root_admin' => true]);
+
+        $this->actingAs($admin)->post(route('admin.plans.gateways.save', 'razorpay'), [
+            'is_enabled' => 1,
+            'key_id' => 'rzp_live_public_12345',
+            'key_secret' => 'rzp_super_secret_value_999',
+            'webhook_secret' => 'rzp_wh_secret_888',
+        ])->assertRedirect();
+
+        $this->actingAs($admin)->post(route('admin.plans.gateways.save', 'cashfree'), [
+            'is_enabled' => 1,
+            'environment' => 'production',
+            'app_id' => 'cf_app_id_12345',
+            'secret_key' => 'cf_super_secret_key_777',
+        ])->assertRedirect();
+
+        $rzp = IntegrationConfiguration::query()->where('integration_key', 'razorpay')->firstOrFail();
+        $cf = IntegrationConfiguration::query()->where('integration_key', 'cashfree')->firstOrFail();
+
+        $this->assertStringNotContainsString('rzp_super_secret_value_999', (string) $rzp->encrypted_config);
+        $this->assertStringNotContainsString('cf_super_secret_key_777', (string) $cf->encrypted_config);
+        $this->assertSame('rzp_super_secret_value_999', $rzp->getConfig()['key_secret']);
+        $this->assertSame('cf_super_secret_key_777', $cf->getConfig()['secret_key']);
+
+        $page = $this->actingAs($admin)->get(route('admin.plans.gateways'))->assertOk();
+        $page->assertDontSee('rzp_super_secret_value_999');
+        $page->assertDontSee('rzp_wh_secret_888');
+        $page->assertDontSee('cf_super_secret_key_777');
     }
 }

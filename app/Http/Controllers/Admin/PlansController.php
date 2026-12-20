@@ -6,6 +6,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use PetroObsidra\Modules\Plans\Services\PaymentGatewayManager;
 use PetroObsidra\Modules\Plans\Services\PlanManagementService;
 use Prologue\Alerts\Facades\Alert;
 use Pterodactyl\Http\Controllers\Controller;
@@ -17,8 +18,10 @@ use Throwable;
 
 class PlansController extends Controller
 {
-    public function __construct(private PlanManagementService $plans)
-    {
+    public function __construct(
+        private PlanManagementService $plans,
+        private PaymentGatewayManager $gateways
+    ) {
     }
 
     public function index(Request $request): View
@@ -134,6 +137,62 @@ class PlansController extends Controller
         Alert::success("Category [{$category->name}] created.")->flash();
 
         return redirect()->route('admin.plans.index');
+    }
+
+    public function gateways(): View
+    {
+        return view('admin.plans.gateways', [
+            'gateways' => $this->gateways->getSafeAdminSummary(),
+        ]);
+    }
+
+    public function saveGateway(Request $request, string $gateway): RedirectResponse
+    {
+        if (!array_key_exists($gateway, PaymentGatewayManager::GATEWAYS)) {
+            abort(404);
+        }
+
+        if ($gateway === 'razorpay') {
+            $validated = $request->validate([
+                'is_enabled' => 'sometimes|boolean',
+                'key_id' => 'nullable|string|max:255',
+                'key_secret' => 'nullable|string|max:255',
+                'webhook_secret' => 'nullable|string|max:255',
+            ]);
+
+            $this->gateways->saveGatewayConfig(
+                gatewayKey: 'razorpay',
+                isEnabled: (bool) ($validated['is_enabled'] ?? false),
+                secrets: [
+                    'key_id' => $validated['key_id'] ?? '',
+                    'key_secret' => $validated['key_secret'] ?? '',
+                    'webhook_secret' => $validated['webhook_secret'] ?? '',
+                ]
+            );
+        } else {
+            $validated = $request->validate([
+                'is_enabled' => 'sometimes|boolean',
+                'environment' => ['required', Rule::in(['sandbox', 'production'])],
+                'app_id' => 'nullable|string|max:255',
+                'secret_key' => 'nullable|string|max:255',
+            ]);
+
+            $this->gateways->saveGatewayConfig(
+                gatewayKey: 'cashfree',
+                isEnabled: (bool) ($validated['is_enabled'] ?? false),
+                secrets: [
+                    'app_id' => $validated['app_id'] ?? '',
+                    'secret_key' => $validated['secret_key'] ?? '',
+                ],
+                publicSettings: [
+                    'environment' => $validated['environment'],
+                ]
+            );
+        }
+
+        Alert::success(PaymentGatewayManager::GATEWAYS[$gateway] . ' credentials saved and encrypted.')->flash();
+
+        return redirect()->route('admin.plans.gateways');
     }
 
     private function validatePlan(Request $request, ?ServicePlan $plan = null): array

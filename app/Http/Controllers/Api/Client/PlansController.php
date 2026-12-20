@@ -4,7 +4,11 @@ namespace Pterodactyl\Http\Controllers\Api\Client;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use PetroObsidra\Integrations\Cashfree\CashfreeGatewayService;
+use PetroObsidra\Integrations\Razorpay\RazorpayGatewayService;
 use PetroObsidra\Modules\Plans\Services\CustomerServiceManager;
+use PetroObsidra\Modules\Plans\Services\PaymentGatewayManager;
 use PetroObsidra\Modules\Plans\Services\PlanPurchaseService;
 use Pterodactyl\Models\PetroObsidra\CustomerService;
 use Pterodactyl\Models\PetroObsidra\PlanCategory;
@@ -15,7 +19,10 @@ class PlansController extends ClientApiController
 {
     public function __construct(
         private PlanPurchaseService $purchases,
-        private CustomerServiceManager $customerServices
+        private CustomerServiceManager $customerServices,
+        private PaymentGatewayManager $gateways,
+        private RazorpayGatewayService $razorpay,
+        private CashfreeGatewayService $cashfree
     ) {
         parent::__construct();
     }
@@ -53,6 +60,46 @@ class PlansController extends ClientApiController
         return response()->json([
             'categories' => $categories,
             'plans' => $plans->map(fn (ServicePlan $plan) => $this->transformPlan($plan))->values(),
+            'payment_gateways' => $this->gateways->getEnabledCustomerGateways(),
+        ]);
+    }
+
+    public function checkout(Request $request, string $slug): JsonResponse
+    {
+        $validated = $request->validate([
+            'gateway' => 'required|string|in:razorpay,cashfree',
+        ]);
+
+        $plan = ServicePlan::query()
+            ->visibleToCustomer()
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $receipt = 'petro_' . Str::uuid();
+        if ($validated['gateway'] === 'razorpay') {
+            $order = $this->razorpay->createOrder($receipt, (int) $plan->price_minor, $plan->currency);
+
+            return response()->json([
+                'gateway' => 'razorpay',
+                'order_id' => $order['id'] ?? null,
+                'amount_minor' => $plan->price_minor,
+                'currency' => $plan->currency,
+            ]);
+        }
+
+        $user = $request->user();
+        $order = $this->cashfree->createOrder($receipt, (int) $plan->price_minor, $plan->currency, [
+            'id' => (string) $user->id,
+            'email' => $user->email,
+            'name' => trim(($user->name_first ?? '') . ' ' . ($user->name_last ?? '')) ?: $user->username,
+        ]);
+
+        return response()->json([
+            'gateway' => 'cashfree',
+            'order_id' => $order['order_id'] ?? $receipt,
+            'payment_session_id' => $order['payment_session_id'] ?? null,
+            'amount_minor' => $plan->price_minor,
+            'currency' => $plan->currency,
         ]);
     }
 

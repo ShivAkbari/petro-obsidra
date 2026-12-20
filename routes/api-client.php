@@ -22,6 +22,7 @@ Route::get('/permissions', [Client\ClientController::class, 'permissions']);
 Route::prefix('/plans')->group(function () {
     Route::get('/', [Client\PlansController::class, 'index'])->name('api:client.plans.index');
     Route::get('/{slug}', [Client\PlansController::class, 'show'])->name('api:client.plans.show');
+    Route::post('/{slug}/checkout', [Client\PlansController::class, 'checkout'])->name('api:client.plans.checkout');
     Route::post('/{slug}/purchase', [Client\PlansController::class, 'purchase'])->name('api:client.plans.purchase');
 });
 

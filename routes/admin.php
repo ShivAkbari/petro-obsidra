@@ -237,6 +237,8 @@ Route::group(['prefix' => 'nests'], function () {
 */
 Route::group(['prefix' => 'plans'], function () {
     Route::get('/', [Admin\PlansController::class, 'index'])->name('admin.plans.index');
+    Route::get('/gateways', [Admin\PlansController::class, 'gateways'])->name('admin.plans.gateways');
+    Route::post('/gateways/{gateway}', [Admin\PlansController::class, 'saveGateway'])->name('admin.plans.gateways.save');
     Route::get('/new', [Admin\PlansController::class, 'create'])->name('admin.plans.new');
     Route::post('/new', [Admin\PlansController::class, 'store'])->name('admin.plans.store');
     Route::get('/view/{plan:id}', [Admin\PlansController::class, 'edit'])->name('admin.plans.edit');

@@ -5,6 +5,8 @@ namespace PetroObsidra\Modules;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use Illuminate\Support\ServiceProvider;
+use PetroObsidra\Integrations\Cashfree\CashfreeGatewayService;
+use PetroObsidra\Integrations\Cashfree\Contracts\CashfreeIntegrationInterface;
 use PetroObsidra\Integrations\ObsidraCore\Contracts\ObsidraCoreInterface;
 use PetroObsidra\Integrations\ObsidraCore\ObsidraCoreClient;
 use PetroObsidra\Integrations\Razorpay\Contracts\RazorpayIntegrationInterface;
@@ -28,6 +30,7 @@ class PetroObsidraServiceProvider extends ServiceProvider
         $this->app->singleton(OidcProviderInterface::class, ObsidraOidcService::class);
         $this->app->singleton(ObsidraCoreInterface::class, ObsidraCoreClient::class);
         $this->app->singleton(RazorpayIntegrationInterface::class, RazorpayWebhookVerifier::class);
+        $this->app->singleton(CashfreeIntegrationInterface::class, CashfreeGatewayService::class);
         $this->app->singleton(NotificationDispatcherInterface::class, ObsidraCoreNotificationChannel::class);
         $this->app->singleton(GameHostingEngineInterface::class, PterodactylWingsEngine::class);
 

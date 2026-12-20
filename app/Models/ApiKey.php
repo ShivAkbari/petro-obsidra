@@ -111,6 +111,7 @@ class ApiKey extends Model
         'r_' . AdminAcl::RESOURCE_NESTS => 'int',
         'r_' . AdminAcl::RESOURCE_NODES => 'int',
         'r_' . AdminAcl::RESOURCE_SERVERS => 'int',
+        'r_' . AdminAcl::RESOURCE_PLANS => 'int',
     ];
 
     /**
@@ -148,6 +149,7 @@ class ApiKey extends Model
         'r_' . AdminAcl::RESOURCE_ALLOCATIONS => 'integer|min:0|max:3',
         'r_' . AdminAcl::RESOURCE_DATABASE_HOSTS => 'integer|min:0|max:3',
         'r_' . AdminAcl::RESOURCE_SERVER_DATABASES => 'integer|min:0|max:3',
+        'r_' . AdminAcl::RESOURCE_PLANS => 'integer|min:0|max:3',
         'r_' . AdminAcl::RESOURCE_EGGS => 'integer|min:0|max:3',
         'r_' . AdminAcl::RESOURCE_LOCATIONS => 'integer|min:0|max:3',
         'r_' . AdminAcl::RESOURCE_NESTS => 'integer|min:0|max:3',
