@@ -152,7 +152,7 @@ export default () => {
                 {/* Notifications / Provisioning Alerts */}
                 {summary.attentionNeeded.length > 0 && (
                     <div
-                        css={tw`rounded-2xl p-4 mb-6 text-xs text-amber-200 flex items-center justify-between gap-4`}
+                        css={tw`rounded-2xl p-4 mb-6 text-xs text-yellow-200 flex items-center justify-between gap-4`}
                         style={{ backgroundColor: '#1C160C', border: '1px solid #4A3716' }}
                     >
                         <span>
