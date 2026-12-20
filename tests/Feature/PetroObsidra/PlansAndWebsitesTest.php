@@ -132,7 +132,9 @@ class PlansAndWebsitesTest extends IntegrationTestCase
         $this->assertNotContains('private-vip', $slugs);
 
         $this->getJson('/api/client/plans/private-vip')->assertNotFound();
-        $this->postJson('/api/client/plans/private-vip/purchase')->assertNotFound();
+        $this->postJson('/api/client/plans/private-vip/purchase', [
+            'gateway' => 'manual_test_activation',
+        ])->assertNotFound();
 
         // Purchasing without gateway selection is rejected (422)
         $this->postJson('/api/client/plans/public-starter/purchase', [
